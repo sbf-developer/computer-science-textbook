@@ -1,0 +1,77 @@
+\chapter{Automata, Formal Languages, Computability, and Complexity Theory}
+\index{DFA}\index{formal language}\index{halting problem}\index{NP-completeness}\index{P (complexity class)}\index{Turing machine}
+
+\section{Formal languages}
+An alphabet $\Sigma$ is a finite set of symbols. A string is a finite sequence of symbols from $\Sigma$. The empty string is commonly written $\epsilon$. A language is a set of strings, so it can be finite or infinite. Formal languages make syntax precise: a programming language is not merely a collection of examples but a set of valid programs together with rules for their meaning.
+
+A grammar contains production rules that generate strings. A formal regular expression describes a regular language; practical regular-expression engines may add non-regular features such as backreferences. A context-free grammar has variables and productions that can represent nested structure, such as balanced parentheses. These classes have different expressive power and recognition algorithms \citep{aho2006compilers}.
+
+\section{Finite automata}
+A deterministic finite automaton (DFA) has a finite state set $Q$, alphabet $\Sigma$, transition function $\delta:Q\times\Sigma\to Q$, start state $q_0$, and accepting states $F\subseteq Q$. The machine reads one symbol at a time and changes state using $\delta$. It accepts if the final state lies in $F$.
+
+For a language such as strings over $\{0,1\}$ ending in 1, two states suffice: ``last symbol was 1'' and ``last symbol was not 1 or no symbol read.'' The state summarizes exactly the history relevant to future acceptance. A nondeterministic finite automaton can have several possible next states; it recognizes the same class of regular languages, although the conversion to a DFA can create exponentially many states.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=18mm, every node/.style={font=\small}, state/.style={circle,draw=accentdark,fill=paperblue,minimum size=13mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[state] (q0) {$q_0$};
+\node[state,right=of q0] (q1) {$q_1$\\accepting};
+\draw[arrow] (q0) edge[loop above] node{0} (q0);
+\draw[arrow] (q0) edge[bend left] node[above]{1} (q1);
+\draw[arrow] (q1) edge[bend left] node[below]{0} (q0);
+\draw[arrow] (q1) edge[loop above] node{1} (q1);
+\end{tikzpicture}
+\caption{A DFA recognizing binary strings whose final symbol is 1. The accepting state is marked by the word ``accepting''.}
+\label{fig:dfa}
+\sourceNote{Author's construction; the start state is $q_0$ and the accepting set is $\{q_1\}$.}
+\end{figure}
+
+\section{Turing machines and computability}
+A Turing machine is a mathematical model with a finite control, an unbounded tape divided into cells, a read-write head, and transition rules. It is not a practical computer blueprint. Its significance is that many different formal models capture the same broad class of effectively calculable functions.
+
+Turing proved that some well-defined questions are not decidable by any algorithm. The halting problem asks whether an arbitrary program and input eventually stop. If a decider $H$ existed, one could construct a program that halts exactly when $H$ predicts it will not halt, producing a contradiction. Therefore no algorithm can correctly decide halting for every program-input pair \citep{turing1936computable}.
+
+Undecidability is not the same as difficulty. A decidable problem may still require impractical resources. Conversely, a restricted instance of an undecidable problem can be solvable because the restriction changes the input class.
+
+\section{Complexity classes}
+Complexity theory classifies problems by resources used as a function of input length. The class P contains decision problems solvable in polynomial time by a deterministic algorithm. NP contains decision problems for which a certificate of polynomial length can be verified in polynomial time by a deterministic algorithm, equivalently those solvable in polynomial time by a nondeterministic model under standard definitions.
+
+The statement $P\subseteq NP$ follows because a deterministic polynomial-time decider can serve as a verifier that ignores an empty certificate. Whether $P=NP$ is an open mathematical question. NP-completeness uses polynomial-time reductions: if every problem in NP can be transformed to problem $X$ efficiently, then an efficient algorithm for $X$ would give efficient algorithms for all NP problems. This is a formal result about worst-case computational resources, not a prediction that every practical instance is hard \citep{cormen2022algorithms}.
+
+\begin{cautionbox}
+``Exponential'' and ``NP-hard'' are not synonyms for impossible. They describe formal worst-case relationships. Heuristics, approximation algorithms, parameterized algorithms, special input structure, and powerful hardware can make important instances tractable.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item Formal languages define sets of strings; grammars and automata recognize structured classes.
+\item DFAs use finite state to summarize the relevant history of an input.
+\item Turing machines provide a precise model of computation and expose undecidable problems.
+\item Complexity classes distinguish resource growth and rely on formal reductions, not informal labels.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[alphabet] A finite set of symbols.
+\item[language] A set of finite strings over an alphabet.
+\item[DFA] Deterministic finite automaton.
+\item[grammar] Rules generating strings in a language.
+\item[Turing machine] A formal model of general computation.
+\item[decidable] Solvable by an algorithm that always halts with the correct answer.
+\item[NP-complete] Problems in NP to which every NP problem reduces in polynomial time.
+\end{keyterms}
+
+\begin{questions}
+\item What information does a DFA state summarize?
+\item Why is the halting problem a computability result rather than a performance benchmark?
+\item What does a polynomial-time reduction preserve?
+\end{questions}
+
+\begin{exercises}
+\item Design a DFA over $\{0,1\}$ that accepts strings containing the substring 01.
+\item Give a grammar with productions for balanced parentheses and explain why a finite automaton cannot store arbitrary nesting depth.
+\item Explain why an efficient algorithm for one NP-complete problem would have broad consequences.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Use states for ``nothing relevant seen'', ``last symbol was 0'', and ``01 has occurred''. Stay accepting once the third state is reached. The transition from the second state on 1 enters the third.
+\item[2.] A grammar can use $S\to( S )S$ and $S\to\epsilon$. A finite automaton has only finitely many states, so it cannot distinguish all possible unmatched opening-parenthesis counts.
+\end{solutions}

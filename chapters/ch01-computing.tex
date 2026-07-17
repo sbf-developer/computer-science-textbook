@@ -1,0 +1,114 @@
+\chapter{What Computers and Programs Are}
+\index{abstraction}\index{algorithm}\index{computation}\index{execution}\index{program}\index{specification}
+
+\section{The central idea}
+At the most useful level, a computer is a physical system that stores and changes representations of information according to rules. A \term{program} is a precisely encoded set of instructions. Computer science is not merely the study of electronic machines. It studies computation as an object: what can be represented, what can be computed, how efficiently it can be computed, and how people can build reliable systems around it \citep{newell1976empirical}.
+
+Consider a weather application. A sensor produces numbers, a program validates and transforms them, a database stores them, a network transmits them, and a user interface displays them. None of these layers is the whole explanation. The useful question is: what contract does each layer offer to the next layer, and what assumptions does that contract hide?
+
+\begin{intuitionbox}
+An abstraction is a controlled omission. A map omits most physical detail so that roads and distances are easier to reason about. A file omits disk sectors so that an application can name and read a sequence of bytes. The abstraction is useful only while its omitted details do not matter for the task at hand.
+\end{intuitionbox}
+
+\section{From problem to execution}
+Suppose the problem is to convert a temperature from Celsius to Fahrenheit. A mathematical specification is
+\[
+  F(C) = \frac{9}{5}C + 32,
+\]
+where $C$ is a numerical Celsius value and $F(C)$ is the corresponding Fahrenheit value. An algorithm is a finite procedure that implements this specification. A program is an encoding of that procedure in a programming language. An execution is what happens when a machine interprets the program with particular input.
+
+The distinction matters. A specification says what result is required. An algorithm says how to obtain it. A program is one representation of the algorithm. A running process has additional facts, such as memory addresses, timing, operating-system permissions, and input streams.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=7mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=42mm,minimum height=9mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[box] (problem) {problem and requirements};
+\node[box,below=of problem] (spec) {specification: what must be true};
+\node[box,below=of spec] (algo) {algorithm: a finite procedure};
+\node[box,below=of algo] (program) {program: encoded instructions};
+\node[box,below=of program] (run) {execution: state changes over time};
+\draw[arrow] (problem)--(spec);
+\draw[arrow] (spec)--(algo);
+\draw[arrow] (algo)--(program);
+\draw[arrow] (program)--(run);
+\end{tikzpicture}
+\caption{A problem becomes executable through several distinct descriptions. Each arrow can introduce an error, an assumption, or an implementation choice.}
+\label{fig:problem-to-execution}
+\sourceNote{Author's synthesis of the specification, algorithm, and implementation distinction.}
+\end{figure}
+
+\section{A first program}
+Python uses indentation to show which statements belong to a block. The keyword \verb|def| begins a function definition. The name \verb|celsius_to_fahrenheit| identifies the function. The parameter \verb|celsius| is a local name bound to the input value. \verb|return| sends a value back to the caller. The final two lines assign a value to a name and print a result.
+
+\codefile{basics.py}{A small, complete Python program. The file is tested by the repository quality-assurance script.}
+
+The expected output is:
+
+\begin{lstlisting}
+Temperature: 68.0
+\end{lstlisting}
+
+The output is not the program itself. It is one observation from one execution. If the input changes, the output changes. If the implementation changes but preserves the specification, the output for the same input should remain the same.
+
+\section{Layers of a computing system}
+The same event can be described at multiple levels. At the hardware level, a processor reads instruction bytes and operates on register values. At the operating-system level, a process requests services such as opening a file. At the language level, a Python expression is evaluated. At the application level, a user presses a button. These levels are connected, but they are not interchangeable explanations.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=5mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=white,minimum width=50mm,minimum height=8mm,align=center}]
+\node[box,fill=paperblue] (app) {application: report a temperature};
+\node[box,below=of app] (lib) {libraries and runtime};
+\node[box,below=of lib] (os) {operating system};
+\node[box,below=of os] (isa) {instruction set architecture};
+\node[box,below=of isa] (hw) {circuits and physical devices};
+\draw[-{Latex},thick,draw=accentdark] (app)--(lib);
+\draw[-{Latex},thick,draw=accentdark] (lib)--(os);
+\draw[-{Latex},thick,draw=accentdark] (os)--(isa);
+\draw[-{Latex},thick,draw=accentdark] (isa)--(hw);
+\end{tikzpicture}
+\caption{A simplified abstraction stack. A higher layer relies on guarantees supplied by lower layers, while hiding their internal mechanisms.}
+\label{fig:abstraction-stack}
+\sourceNote{Simplified pedagogical model; real systems contain more layers and cross-layer interactions.}
+\end{figure}
+
+\section{Models, evidence, and limits}
+A model is a deliberately simplified object used for reasoning. The model of a function as a mapping from inputs to outputs is excellent for a pure calculation, but incomplete for a program that writes files or communicates over a network. The model of a processor as a fast arithmetic unit is useful for explaining instruction execution, but it omits cache misses, branch prediction, energy, and operating-system scheduling.
+
+Formal results have a different status from engineering rules. Turing's analysis established a mathematical model of computation and proved limits on what certain machines can decide \citep{turing1936computable}. A recommendation such as ``write small modules'' is an engineering heuristic supported by experience and design reasoning, not a theorem that guarantees maintainability. Keeping these statuses separate prevents confidence in one kind of evidence from being silently transferred to another.
+
+\begin{cautionbox}
+The phrase ``the computer understands'' is often shorthand for a system producing useful behaviour under a specified interface. It does not, by itself, establish human-like meaning, consciousness, or reliable generalization. Define the behaviour and the evaluation before making a stronger claim.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item Computer science studies representations, computation, efficiency, systems, and human use.
+\item A specification, algorithm, program, and execution are different objects.
+\item Abstraction makes complex systems manageable by hiding detail, but hidden detail can become relevant.
+\item Formal theorems, empirical measurements, engineering conventions, and interpretations should be labelled differently.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[computation] Rule-governed transformation of representations.
+\item[program] An encoded set of instructions.
+\item[specification] A statement of required behaviour or properties.
+\item[algorithm] A finite procedure for solving a problem.
+\item[abstraction] A simplified description that preserves task-relevant detail.
+\item[execution] The state-changing activity produced by running a program.
+\end{keyterms}
+
+\begin{questions}
+\item Why is a program not the same thing as an algorithm?
+\item Give one detail hidden by a file abstraction and explain when that detail might matter.
+\item Which parts of the temperature example are specification, implementation, and observation?
+\end{questions}
+
+\begin{exercises}
+\item Write a specification for a function that returns the larger of two numbers. State what should happen when they are equal.
+\item Describe a single task at three levels: a user's goal, an application operation, and a hardware operation.
+\item Find a claim about computers in a news article. Classify it as a formal result, measurement, engineering judgement, or interpretation, and justify the classification.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] One valid specification is: for inputs $x$ and $y$, return $x$ if $x \geq y$ and return $y$ otherwise. The equality case is assigned explicitly, so the specification is total for ordered numeric inputs.
+\item[2.] For example, ``save a document'' can mean a button click, a library call that serializes text, and device instructions that transfer bytes to a storage controller. The descriptions refer to one activity but answer different questions.
+\end{solutions}

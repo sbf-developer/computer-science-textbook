@@ -1,0 +1,82 @@
+\chapter{An Integrative Programming Project}
+\index{edge case}\index{interface}\index{invariant}\index{project}\index{repository}\index{validation}
+
+\section{From specification to a small working system}
+The best way to consolidate foundations is to build a complete but bounded system. This chapter uses a command-line task tracker implemented with Python's standard library. It is deliberately modest: it stores tasks in memory, supports adding and completing tasks, and prints pending work. A production version would need persistence, authentication, concurrency policy, accessibility considerations for its client, backups, and evaluation.
+
+The project specification is:
+
+\begin{itemize}
+\item A task has a nonempty description and a completion state.
+\item Adding a task returns a stable integer identifier.
+\item Completing an unknown identifier is an explicit error.
+\item Listing pending tasks preserves creation order.
+\item The program never treats user text as executable code.
+\end{itemize}
+
+These requirements define observable behaviour. They do not prescribe whether the implementation uses a list, dictionary, class, or database.
+
+\section{Data model and invariants}
+Use a record with fields \verb|identifier|, \verb|description|, and \verb|completed|. The identifier is unique within one tracker instance. The tracker invariant is: every stored task has a unique positive identifier and a nonempty description. The \verb|complete| operation must preserve the invariant while changing only the chosen task's completion state.
+
+\section{Implementation}
+\codefile{project_task_tracker.py}{A complete in-memory task tracker with a small command-line demonstration.}
+
+The expected output is:
+
+\begin{lstlisting}
+1: read chapter (pending)
+2: run tests (pending)
+1: read chapter (done)
+2: run tests (pending)
+\end{lstlisting}
+
+The class encapsulates its list and next identifier. The constructor establishes the empty-state invariant. \verb|add| validates the description, creates a record, appends it, increments the identifier, and returns the old identifier. \verb|complete| searches for the requested record and changes its Boolean state; if no record matches, it raises \verb|KeyError|. \verb|pending| filters without mutating the tracker. The demonstration exercises success and ordering but does not cover every edge case.
+
+\section{Tests and extensions}
+Tests should cover an empty tracker, one task, several tasks, duplicate descriptions, blank descriptions, completing an unknown identifier, completing twice, and order after completion. A test should assert the public contract, not the private list layout. If persistence is added, test restart, partial writes, corruption, and concurrent access.
+
+Possible extensions progress in difficulty:
+
+\begin{enumerate}
+\item Add deletion while preserving identifier uniqueness.
+\item Add a due date and a query for overdue tasks.
+\item Serialize to JSON and write atomically using a temporary file and rename.
+\item Add a SQLite repository behind the same interface.
+\item Add a web API with authentication and authorization.
+\item Measure latency and test behaviour under concurrent requests.
+\end{enumerate}
+
+Each extension changes the threat model, failure modes, and quality requirements. A database-backed version needs transactions; a web version needs input validation and access control; a shared version needs a concurrency policy.
+
+\begin{chaptersummary}
+\item A complete project begins with observable requirements and explicit invariants.
+\item Encapsulation can protect representation while exposing a small interface.
+\item Tests should cover normal, boundary, error, and state-transition behaviour.
+\item Extensions create new systems concerns rather than merely adding lines of code.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[invariant] A property maintained by every valid operation.
+\item[interface] The operations and guarantees exposed by a component.
+\item[validation] Checking input against a stated contract.
+\item[repository] A component responsible for storing and retrieving domain data.
+\item[edge case] An input or state near a boundary where assumptions often fail.
+\end{keyterms}
+
+\begin{questions}
+\item Which project requirement is an invariant, and which is an operation result?
+\item Why should tests avoid depending on the private list representation?
+\item What new security issue appears when the tracker becomes a web API?
+\end{questions}
+
+\begin{exercises}
+\item Implement the six extensions in increasing order of difficulty. Keep the original interface working.
+\item Write tests for blank input, unknown identifiers, and completion order.
+\item Write a short design note comparing JSON persistence with SQLite persistence for 10,000 tasks.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] The positive-unique-identifier and nonempty-description rules are invariants. ``Completing an unknown identifier raises KeyError'' is an operation contract.
+\item[2.] If tests access a private list, an implementation can fail tests while preserving its public behaviour. Testing the interface permits representation changes.
+\end{solutions}

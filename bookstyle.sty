@@ -1,0 +1,131 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bookstyle}[2026/07/17 Shared style for Foundations of Computer Science]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage[a4paper,top=28mm,bottom=28mm,left=31mm,right=26mm,headheight=23pt]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{enumitem}
+\RequirePackage{amsmath,amssymb,mathtools}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\RequirePackage{listings}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{natbib}
+\RequirePackage{makeidx}
+\RequirePackage{hyperref}
+\RequirePackage{bookmark}
+
+\definecolor{ink}{HTML}{182230}
+\definecolor{slate}{HTML}{536273}
+\definecolor{accent}{HTML}{0E7490}
+\definecolor{accentdark}{HTML}{075985}
+\definecolor{paperblue}{HTML}{EFF8FB}
+\definecolor{papergray}{HTML}{F4F6F8}
+\definecolor{rulegray}{HTML}{CBD5E1}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codekeyword}{HTML}{075985}
+\definecolor{codecomment}{HTML}{64748B}
+\definecolor{codestring}{HTML}{166534}
+
+\color{ink}
+\hypersetup{colorlinks=true,linkcolor=accentdark,citecolor=accentdark,urlcolor=accentdark,pdftitle={Foundations of Computer Science},pdfauthor={Scott Brodie Forsyth}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.25em,topsep=0.35em}
+\setlist[description]{style=nextline,leftmargin=1em,labelindent=0pt,labelwidth=0pt,font=\normalfont\bfseries\color{accentdark}}
+\renewcommand{\arraystretch}{1.18}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{ink}}
+  {\filleft\Large\color{accent}\thechapter}
+  {0.7ex}
+  {\Huge\raggedright}
+  [\vspace{0.6ex}\color{accent}\titlerule]
+\titleformat{\section}{\Large\bfseries\color{accentdark}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{slate}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-8pt}{24pt}
+\titlespacing*{\section}{0pt}{2.0ex plus .4ex minus .2ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.4ex plus .3ex minus .2ex}{0.5ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\color{slate}\thepage\quad\nouppercase{\leftmark}}
+\fancyhead[RO]{\small\color{slate}\nouppercase{\rightmark}\quad\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\color{slate}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\lstdefinestyle{bookcode}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rulegray},
+  framerule=0.35pt,
+  numbers=left,
+  numberstyle=\tiny\color{slate},
+  numbersep=8pt,
+  xleftmargin=2.2em,
+  framexleftmargin=1.8em,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  tabsize=4
+}
+\lstset{style=bookcode}
+\lstdefinelanguage{JavaScript}{
+  morekeywords={const,let,var,new,return,function,class,if,else,for,while,async,await},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]",
+  morestring=[b]'
+}
+
+\newtcolorbox{intuitionbox}[1][Intuition]{
+  enhanced,breakable,colback=paperblue,colframe=accent!45!white,
+  boxrule=0.45pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},fonttitle=\bfseries\color{accentdark},coltitle=accentdark
+}
+\newtcolorbox{cautionbox}[1][Limits and cautions]{
+  enhanced,breakable,colback=papergray,colframe=rulegray,
+  boxrule=0.45pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},fonttitle=\bfseries\color{slate},coltitle=slate
+}
+\newtcolorbox{workedbox}[1][Worked example]{
+  enhanced,breakable,colback=white,colframe=accent!55!white,
+  boxrule=0.55pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},fonttitle=\bfseries\color{accentdark},coltitle=accentdark
+}
+
+\newenvironment{keyterms}{\section*{Key terms}\begin{description}}{\end{description}}
+\newenvironment{chaptersummary}{\section*{Chapter summary}\begin{itemize}}{\end{itemize}}
+\newenvironment{questions}{\section*{Conceptual questions}\begin{enumerate}}{\end{enumerate}}
+\newenvironment{exercises}{\section*{Exercises}\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]}{\end{enumerate}}
+\newenvironment{solutions}{\section*{Selected solutions}\begin{description}}{\end{description}}
+\newcommand{\codefile}[2]{\lstinputlisting[language=Python,caption={#2},label={lst:#1}]{code/#1}}
+\newcommand{\cfile}[2]{\lstinputlisting[language=C,caption={#2},label={lst:#1}]{code/#1}}
+\newcommand{\sqlfile}[2]{\lstinputlisting[language=SQL,caption={#2},label={lst:#1}]{code/#1}}
+\newcommand{\jsfile}[2]{\lstinputlisting[language=JavaScript,caption={#2},label={lst:#1}]{code/#1}}
+\newcommand{\sourceNote}[1]{\par\small\textit{Source note: #1}\normalsize}
+\newcommand{\term}[1]{\textbf{#1}\index{#1}}
+\newcommand{\important}[1]{\textbf{#1}}
+
+\newcommand{\booktitle}{Foundations of Computer Science}
+\newcommand{\booksubtitle}{From first principles to modern systems}
+
+\bibpunct{[}{]}{;}{a}{}{,}

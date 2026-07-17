@@ -1,0 +1,94 @@
+\chapter{Programming Paradigms, Languages, Compilers, and Types}
+\index{compiler}\index{Declarative programming}\index{Functional programming}\index{object-oriented programming}\index{syntax}\index{type system}
+
+\section{Different ways to describe computation}
+A programming paradigm is a family of concepts for structuring programs. It influences what is easy to express, how state is controlled, and how correctness is reasoned about. Paradigms are not mutually exclusive categories. A Python program can use procedural statements, object-oriented classes, functional transformations, and declarative library calls in one file.
+
+\term{Procedural programming} organizes computation as commands that update state. \term{Object-oriented programming} organizes state and behaviour into objects that expose interfaces; encapsulation can restrict direct access to representation. \term{Functional programming} treats functions as values and prefers expressions, immutable data, and composition. \term{Declarative programming} states desired relationships or results while leaving the execution strategy to an underlying system. SQL is declarative: a query describes rows to return rather than a loop over disk pages.
+
+\codefile{paradigms.py}{One file combining a functional-style transformation, a class, and controlled mutation.}
+
+The expected output is:
+
+\begin{lstlisting}
+[1, 4, 9]
+25
+\end{lstlisting}
+
+The list comprehension expresses a transformation without an explicit index loop. The \verb|Account| class packages a balance and a deposit operation. The example does not prove that one paradigm is better; it shows that design choices can be local.
+
+\section{Syntax, semantics, and implementation}
+Syntax is the set of valid program forms. Semantics is the meaning assigned to valid forms. A compiler translates source code into another representation, such as machine code or bytecode. An interpreter executes source code or an intermediate representation, often using a runtime that performs work while the program runs. Real language implementations commonly combine both approaches: source is compiled to bytecode, then interpreted or just-in-time compiled.
+
+Lexing turns characters into tokens. Parsing organizes tokens into a syntax tree. Semantic analysis checks names, types, and language rules. Optimization transforms a representation while preserving specified behaviour. Code generation produces a target representation. These stages are conceptual; a production compiler can fuse or reorder them \citep{aho2006compilers}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=8mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=32mm,minimum height=9mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[box] (source) {source text};
+\node[box,right=of source] (tokens) {tokens};
+\node[box,right=of tokens] (ast) {syntax tree};
+\node[box,below=of ast] (ir) {intermediate representation};
+\node[box,left=of ir] (machine) {machine code or bytecode};
+\draw[arrow] (source)--(tokens);
+\draw[arrow] (tokens)--(ast);
+\draw[arrow] (ast)--(ir);
+\draw[arrow] (ir)--(machine);
+\end{tikzpicture}
+\caption{A simplified language implementation pipeline. The stages can include static checks and optimizations.}
+\label{fig:compiler-pipeline}
+\sourceNote{Conceptual pipeline based on standard compiler architecture \citep{aho2006compilers}.}
+\end{figure}
+
+\section{Types}
+A type classifies values and determines which operations are valid. For example, adding two integers has a different meaning from concatenating two strings. A type system is a set of rules for assigning types and rejecting or accepting program expressions.
+
+Static typing checks some properties before execution. Dynamic typing checks them while execution proceeds. Neither phrase alone specifies whether a language is safe, expressive, or fast. Static systems can have unsound escape hatches; dynamic systems can use runtime checks and contracts. Type inference allows a compiler to derive a type without requiring the programmer to write every annotation.
+
+\codefile{types_example.py}{A Python type annotation documenting the intended input and output types.}
+
+The expected output is:
+
+\begin{lstlisting}
+4.0
+\end{lstlisting}
+
+The annotation is useful documentation and can be checked by external tools, but Python does not enforce it at runtime by default. This illustrates the difference between a language feature and a tool convention.
+
+\section{Memory and abstraction}
+High-level languages hide allocation, object layout, and pointer arithmetic. Garbage collection automatically reclaims objects no longer reachable by a program. Manual memory management gives more direct control but requires ownership and lifetime discipline. Systems languages expose more of the machine because predictable layout and resource control can be requirements.
+
+Abstraction reduces local reasoning cost, but every abstraction has a boundary. A garbage-collected program still uses memory and can pause or retain objects unexpectedly. A database query still performs I/O. A type annotation still depends on the checker being run and on its rules matching the deployment.
+
+\begin{chaptersummary}
+\item Procedural, object-oriented, functional, and declarative paradigms organize computation differently and can be combined.
+\item Language implementation includes tokenization, parsing, semantic analysis, transformation, and execution.
+\item Types classify values and constrain valid operations; static and dynamic checking have different timing, not automatic quality rankings.
+\item Runtime abstractions hide mechanisms but do not remove their costs or failure modes.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[paradigm] A style of organizing programs and reasoning about computation.
+\item[syntax] Rules for valid program forms.
+\item[semantics] Meaning of valid program forms.
+\item[compiler] A translator from one program representation to another.
+\item[interpreter] A component that executes a source or intermediate representation.
+\item[type system] Rules classifying values and valid operations.
+\end{keyterms}
+
+\begin{questions}
+\item Why can one program legitimately use several paradigms?
+\item What is the difference between syntax and semantics?
+\item Why is a type annotation not necessarily a runtime check?
+\end{questions}
+
+\begin{exercises}
+\item Rewrite a small loop that squares values as a Python list comprehension. Explain the change in style.
+\item Draw the abstract syntax tree for the expression $2+3\times4$ and explain precedence.
+\item Give one advantage and one cost of automatic garbage collection for a latency-sensitive system.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] \verb|[value * value for value in values]| is a functional-style expression. It makes the mapping operation explicit but may be less suitable when processing has several side effects.
+\item[2.] The multiplication node is a child of the addition node because multiplication binds more tightly: the tree represents $2+(3\times4)$.
+\end{solutions}

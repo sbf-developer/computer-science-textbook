@@ -1,0 +1,90 @@
+\chapter{Computer Networks, the Internet, Protocols, APIs, and Web Systems}
+\index{API}\index{DNS}\index{HTTP}\index{IP}\index{protocol}\index{TLS}
+
+\section{Communication as layered agreement}
+A network moves messages between endpoints that may fail independently. A \term{protocol} specifies message formats, ordering, timing, error handling, and meanings. Layering separates responsibilities: an application protocol can use a transport protocol without reimplementing packet retransmission, while the transport can use an Internet protocol without knowing whether the payload is a document or a video frame.
+
+The Internet is a network of networks. The Internet Protocol provides addressing and forwarding of packets; the Transmission Control Protocol provides a reliable ordered byte stream over IP under its specified assumptions \citep{rfc791,rfc9293}. User Datagram Protocol provides datagrams without TCP's connection and reliability semantics. Reliability, security, and congestion control are properties of chosen protocols and applications, not of the word ``Internet'' alone.
+
+\section{Names, addresses, and routes}
+An IP address identifies an interface in an addressing scheme. A domain name is a human-oriented name resolved through the Domain Name System (DNS). DNS maps names to records such as addresses, but caching means the answer can be temporarily stale. Routing protocols select paths through network topology and policy. A client cannot assume that a route is fixed or that a packet takes the same path every time.
+
+\section{HTTP, TLS, and APIs}
+The Hypertext Transfer Protocol (HTTP) defines request and response semantics for web communication \citep{rfc9110}. A request commonly contains a method, a target, headers, and an optional body. A response contains a status code, headers, and a body. A status code describes protocol-level outcome; it is not a complete statement about whether a business operation succeeded.
+
+TLS 1.3 negotiates cryptographic keys and can authenticate the server, and optionally the client, while protecting records with symmetric authenticated encryption \citep{rfc8446}. HTTPS means HTTP carried over TLS. Encryption in transit does not prevent a compromised endpoint from reading data after decryption, nor does it solve authorization or application-level injection.
+
+An API is an interface exposed by software. A web API may use JSON, a text format with objects, arrays, strings, numbers, Boolean values, and null. REST is an architectural style with constraints such as resource identification and a stateless client-server interaction; an HTTP endpoint is not automatically RESTful merely because it returns JSON \citep{fielding2000rest}.
+
+The stack in Figure~\ref{fig:network-layers} shows a TCP-based route, such as HTTP/1.1 or HTTP/2 over TLS. HTTP/3 maps HTTP semantics onto QUIC, a transport protocol carried over UDP, so its transport and security layering differs \citep{rfc9114}.
+
+\section{Latency and throughput}
+Latency is the time for an operation to complete. Throughput is the amount of work completed per unit time. They are distinct: batching can improve throughput while increasing individual latency. A simple round-trip model is
+\[
+  T_{\mathrm{request}}=T_{\mathrm{queue}}+T_{\mathrm{connect}}+T_{\mathrm{send}}+T_{\mathrm{server}}+T_{\mathrm{return}},
+\]
+where each term denotes a component of elapsed time. The model assumes the components can be meaningfully separated; overlapping, retransmission, and queueing can violate that assumption.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=7mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=34mm,minimum height=9mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[box] (app) {web application};
+\node[box,below=of app] (http) {HTTP request/response};
+\node[box,below=of http] (tls) {TLS protected channel};
+\node[box,below=of tls] (transport) {TCP transport};
+\node[box,below=of transport] (ip) {IP packets and routing};
+\draw[arrow] (app)--(http);
+\draw[arrow] (http)--(tls);
+\draw[arrow] (tls)--(transport);
+\draw[arrow] (transport)--(ip);
+\end{tikzpicture}
+\caption{One simplified TCP-based route from an application request to network packets. Each layer supplies a different contract.}
+\label{fig:network-layers}
+\sourceNote{Pedagogical stack; deployed systems add name resolution, proxies, caches, load balancers, and other components.}
+\end{figure}
+
+\section{A small web-oriented example}
+JavaScript is widely used in browsers and on servers. The \verb|URL| object parses a URL into components rather than requiring string slicing.
+
+\jsfile{web_url.js}{Parsing a URL and reading its protocol, host, and query parameter.}
+
+The expected output is:
+
+\begin{lstlisting}
+https:
+example.org
+networks
+\end{lstlisting}
+
+\begin{chaptersummary}
+\item Networks work through layered protocols that specify communication contracts.
+\item IP addresses, DNS names, routing, and transport protocols solve different problems.
+\item HTTP defines web semantics; TLS protects a channel but does not replace authorization.
+\item Latency, throughput, caching, queueing, and failure must be measured and reasoned about separately.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[protocol] Rules for communication or interaction.
+\item[IP] Internet Protocol for addressing and forwarding packets.
+\item[TCP] Transport protocol providing an ordered reliable byte stream.
+\item[DNS] Domain Name System for resolving names to records.
+\item[HTTP] Hypertext Transfer Protocol for web semantics.
+\item[API] A software interface exposed to another component or client.
+\end{keyterms}
+
+\begin{questions}
+\item Why is TLS not the same thing as authorization?
+\item How can a system improve throughput while worsening latency?
+\item What does DNS caching imply about name resolution?
+\end{questions}
+
+\begin{exercises}
+\item Draw a request path from a browser to a database and label three possible failure points.
+\item Design an API endpoint for retrieving one book. Specify method, path, success response, and two error responses.
+\item Decompose a 500 ms request into the five timing components in the model and explain which measurements would distinguish them.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Possible points include DNS resolution, TLS negotiation, server queueing, application logic, database access, and the return path. Each has a distinct observable symptom.
+\item[2.] A batch request can amortize connection and setup overhead, increasing completed items per second, but the last item in a batch waits longer, increasing per-item latency.
+\end{solutions}

@@ -1,0 +1,83 @@
+\documentclass[11pt,openany]{book}
+\usepackage{bookstyle}
+\makeindex
+\begin{document}
+
+\frontmatter
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \fill[accent] ([xshift=25mm,yshift=-31mm]current page.north west) rectangle ([xshift=37mm,yshift=31mm]current page.south west);
+  \draw[accent!80!white,line width=1.4pt] ([xshift=28mm,yshift=35mm]current page.south west) -- ([xshift=-27mm,yshift=35mm]current page.south east);
+  \node[anchor=north west,text=white,font=\sffamily\bfseries\fontsize{32}{37}\selectfont,align=left,text width=145mm] at ([xshift=28mm,yshift=-48mm]current page.north west) {FOUNDATIONS\\OF COMPUTER SCIENCE};
+  \node[anchor=north west,text=accent!75!white,font=\sffamily\Large,align=left,text width=125mm] at ([xshift=30mm,yshift=-112mm]current page.north west) {From first principles to modern systems};
+  \node[anchor=south west,text=white,font=\sffamily\large] at ([xshift=30mm,yshift=68mm]current page.south west) {Scott Brodie Forsyth};
+  \node[anchor=south west,text=slate!70!white,font=\sffamily\small] at ([xshift=30mm,yshift=47mm]current page.south west) {A rigorous, accessible introduction};
+  \node[anchor=south east,text=white,font=\sffamily\small] at ([xshift=-28mm,yshift=47mm]current page.south east) {2026 edition};
+\end{tikzpicture}
+\end{titlepage}
+
+\chapter*{Foundations of Computer Science}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\Large\booksubtitle\par}
+\vspace{1cm}
+{\large Scott Brodie Forsyth\par}
+\vfill
+{\small Prepared as an open, modular teaching text.\\\today\par}
+\end{center}
+\clearpage
+
+\chapter*{How to use this book}
+Computer science is the study of computation: how information can be represented, transformed, communicated, stored, and used to make decisions. It is both a mathematical discipline and an engineering practice. The chapters therefore move repeatedly between four levels: an intuitive problem, a precise model, an implementation, and the limits of the model.
+
+You do not need previous programming experience. Read the worked examples with a text editor or interactive Python interpreter open. Type the examples rather than only reading them. When a chapter introduces notation, the symbols are defined before they are used. When a claim depends on an assumption, the assumption is named.
+
+The book uses Python for introductory programming, SQL for relational data, C for selected machine-level examples, and JavaScript for a small web example. The examples are intentionally small enough to run locally. The repository contains tests and build commands so that the text can be audited and modified.
+
+\chapter*{A note on evidence}
+Foundational results, standards, and historical claims are tied to the bibliography. Citations appear in square brackets in author-year form. Statements about rapidly changing systems are either dated or stated at a level of abstraction that remains useful when individual products change. Explanations and analogies are pedagogical constructions; they are not themselves evidence.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\include{chapters/ch01-computing}
+\include{chapters/ch02-representation}
+\include{chapters/ch03-hardware}
+\include{chapters/ch04-operating-systems}
+\include{chapters/ch05-programming}
+\include{chapters/ch06-data-structures}
+\include{chapters/ch07-algorithms}
+\include{chapters/ch08-recursion-proofs}
+\include{chapters/ch09-paradigms-languages}
+\include{chapters/ch10-software-engineering}
+\include{chapters/ch11-databases}
+\include{chapters/ch12-networks-web}
+\include{chapters/ch13-security}
+\include{chapters/ch14-concurrency-distributed}
+\include{chapters/ch15-discrete-mathematics}
+\include{chapters/ch16-computability}
+\include{chapters/ch17-artificial-intelligence}
+\include{chapters/ch18-hci-accessibility}
+\include{chapters/ch19-ethics-governance}
+\include{chapters/ch20-system-lifecycle}
+\include{chapters/ch21-programming-project}
+\include{chapters/ch22-data-and-evidence}
+\include{chapters/ch23-performance-reliability}
+\include{chapters/ch24-further-study}
+
+\backmatter
+\chapter*{Glossary}
+\addcontentsline{toc}{chapter}{Glossary}
+\input{glossary}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\printindex
+\end{document}

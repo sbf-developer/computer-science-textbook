@@ -1,0 +1,86 @@
+\chapter{Data Structures}
+\index{array}\index{graph}\index{hash table}\index{linked list}\index{queue}\index{stack}\index{tree}
+
+\section{Why representation changes algorithms}
+A data structure is a representation of data together with operations supported by that representation. The same collection of values can be stored as a list, a linked structure, a hash table, a tree, or a graph. There is no universally best structure. The right choice depends on operations, ordering requirements, memory constraints, mutation patterns, and failure behaviour \citep{wirth1976}.
+
+\section{Sequences, stacks, and queues}
+An array stores elements in adjacent positions. If each element has a fixed size, the address of position $i$ can be calculated from the base address plus $i$ times the element size, so indexed access is constant time under the usual random-access model. Inserting at the front may require shifting many elements.
+
+A linked list stores nodes connected by references. Inserting after a known node can be constant time; deleting a node is constant time when the required predecessor or node reference is available. Finding a node by position is linear time. Modern hardware often favours arrays for traversal because contiguous data uses caches effectively; the asymptotic operation count does not capture this locality effect.
+
+A stack is last-in, first-out. The operations are push, which adds an item, and pop, which removes the most recent item. A queue is first-in, first-out. It supports enqueue at one end and dequeue at the other. Stacks model nested calls and undo histories; queues model work waiting for service.
+
+\begin{table}[ht]
+\centering
+\caption{Typical operation costs under common implementations. $n$ denotes the number of stored elements.}
+\label{tab:structures}
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+Structure & Access by index & Lookup/search & Insert/delete \\
+\midrule
+Array/list & $O(1)$ & $O(n)$ if unsorted & $O(1)$ amortized at end; $O(n)$ at front \\
+Linked list & $O(n)$ & $O(n)$ & $O(1)$ with required references \\
+Hash table & not primary & expected $O(1)$ by key & expected $O(1)$ by key \\
+Balanced search tree & not primary$^*$ & $O(\log n)$ by key & $O(\log n)$ \\
+\bottomrule
+\end{tabularx}
+\sourceNote{Typical asymptotic costs; constants, resizing, balancing, collisions, and memory locality can change observed performance. $^*$Rank access is $O(\log n)$ only if the tree is augmented with subtree sizes.}
+\end{table}
+
+\section{Hash tables}
+A hash table uses a hash function to map a key to a bucket index. If two keys map to the same bucket, a collision must be handled, for example with a linked chain or open addressing. The expected constant-time claim assumes a suitable hash function, a controlled load factor, and a distribution of keys that does not create pathological collisions. The worst case remains linear for many designs.
+
+\codefile{structures.py}{A Python dictionary used as a hash table abstraction and a list used for values.}
+
+The expected output is:
+
+\begin{lstlisting}
+Ada 11.0
+Grace 10.33
+\end{lstlisting}
+
+Python's dictionary implementation is an engineering choice hidden behind a language abstraction. The code does not promise the exact internal bucket layout. It relies on the documented mapping interface.
+
+\section{Trees and heaps}
+A tree is a connected acyclic graph. A rooted tree selects one node as the root and describes parent-child relationships. A binary search tree maintains the rule that keys in a left subtree are smaller and keys in a right subtree are larger. If the tree becomes a chain, search is $O(n)$; balancing keeps height near $\log_2 n$ and supports logarithmic operations.
+
+A heap is a partially ordered tree-based structure. In a min-heap, each parent is no greater than its children. The minimum can be read in constant time; insertion and removal of the minimum are logarithmic because a new element may move along the height of the tree. A heap is useful for priority queues.
+
+\section{Graphs}
+A graph $G=(V,E)$ consists of a set $V$ of vertices and a set $E$ of edges. An edge can be directed or undirected and can carry a weight. An adjacency list stores the neighbours of each vertex and is space efficient for sparse graphs. An adjacency matrix stores a Boolean or numeric value for every pair and supports constant-time edge lookup at a cost of $O(|V|^2)$ space.
+
+The structure should follow the question. A social connection network may need fast neighbour traversal; a road network needs weighted paths; a dependency graph needs cycle detection and topological ordering.
+
+\begin{chaptersummary}
+\item A data structure couples representation with supported operations.
+\item Arrays provide fast indexed access; linked structures make some local updates cheap.
+\item Hash-table bounds are usually expected bounds under assumptions about hashing and load.
+\item Trees organize hierarchy and order; graphs represent general relationships.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[array] A sequence stored in indexed positions, commonly contiguous.
+\item[stack] A last-in, first-out structure.
+\item[queue] A first-in, first-out structure.
+\item[hash table] A key-value structure using hash-based indexing.
+\item[tree] A connected acyclic graph, often with a root.
+\item[graph] Vertices joined by edges that represent relationships.
+\end{keyterms}
+
+\begin{questions}
+\item Why does a hash table's expected constant-time claim need assumptions?
+\item When is an adjacency matrix preferable to an adjacency list?
+\item Why can an unbalanced binary search tree have linear search time?
+\end{questions}
+
+\begin{exercises}
+\item Choose a structure for a browser back button and justify the choice.
+\item Design an adjacency-list representation for three cities and four directed flights.
+\item For a list of $n$ values, compare the work required to insert at index 0 and at index $n$.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] A stack is natural: the most recently visited page is the first page returned to.
+\item[2.] Store each city as a key whose value is a list of destination cities. A directed edge appears only in the source city's list.
+\end{solutions}

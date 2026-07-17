@@ -1,0 +1,78 @@
+\chapter{Software Engineering, Architecture, Testing, and Version Control}
+\index{architecture}\index{module}\index{refactoring}\index{requirement}\index{testing}\index{version control}
+
+\section{Engineering is more than writing code}
+Software engineering addresses the social and technical work required to build and change software reliably. Requirements are statements about desired capabilities, constraints, actors, and quality attributes. A functional requirement says what the system does. A quality requirement says how well or under which constraints it does it, such as response time, availability, accessibility, or privacy.
+
+Requirements are not discovered once and frozen forever. They are hypotheses about a problem, negotiated among stakeholders and refined by evidence. Ambiguous requirements create downstream defects because different engineers implement different interpretations.
+
+\section{Modularity and architecture}
+A module is a part of a system with a defined interface. Parnas argued that decomposition should hide design decisions likely to change \citep{parnas1972modules}. This is more precise than simply making many files. Good modules have strong internal cohesion and controlled coupling to other modules. A small module with an unstable, leaky interface can be worse than a larger coherent component.
+
+Architecture describes major components, their responsibilities, interfaces, data flows, and important constraints. A layered design, a client-server design, and an event-driven design are patterns, not guarantees. Architecture should be evaluated against qualities such as modifiability, reliability, security, performance, and operability.
+
+\begin{table}[ht]
+\centering
+\caption{Questions for reviewing a module boundary.}
+\label{tab:module-review}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Question & Why it matters \\
+\midrule
+What decision does the module hide? & Predicts whether change can remain local. \\
+What does the interface promise? & Makes callers' assumptions explicit. \\
+What state does it own? & Reveals coupling and concurrency risks. \\
+How is failure represented? & Prevents silent disagreement about error handling. \\
+How can it be tested alone? & Supports fast feedback and fault localization. \\
+\bottomrule
+\end{tabularx}
+\sourceNote{Author's review checklist for making module boundaries explicit.}
+\end{table}
+
+\section{Testing and debugging}
+A test is an executable check against an expectation. Unit tests isolate a small component. Integration tests check interactions. System tests exercise a deployed configuration. Acceptance tests connect behaviour to user or stakeholder requirements. Property-based tests generate many inputs from a stated property. No test suite proves absence of all defects; it provides evidence over the cases and properties it covers.
+
+Test doubles such as fakes, stubs, and mocks replace a dependency. They make controlled tests possible but can diverge from the real dependency. A high mock count may indicate that a module has too many hidden collaborators.
+
+Debugging begins with an observation, not a guess. Capture input, environment, version, logs, and a minimal reproduction. Use assertions to state conditions that should hold. A useful assertion fails near the cause rather than much later at a visible symptom.
+
+\section{Version control and collaboration}
+Version control records a sequence of changes to files. A commit should represent a coherent change with a message explaining its purpose. A branch is a movable reference to a line of commits; merging combines histories and may require conflict resolution. The tool does not automatically make a design reversible or a team coordinated. Good practice includes small changes, review, automated checks, and a clear definition of done.
+
+Continuous integration runs checks for proposed changes. Continuous delivery keeps software in a deployable state; continuous deployment automatically releases changes under defined controls. These labels describe a workflow, not a maturity certificate.
+
+\section{Trade-offs and maintenance}
+Every system has accidental complexity from tools, environment, and historical constraints, and essential complexity from the problem domain. Brooks warned that essential complexity cannot be removed by a fashionable tool alone \citep{brooks1987nosilver}. Refactoring changes internal structure while preserving externally intended behaviour \citep{fowler2018refactoring}. It is safer when tests make the preserved behaviour visible.
+
+\begin{chaptersummary}
+\item Software engineering integrates requirements, design, implementation, testing, deployment, and coordination.
+\item Modularity is about stable boundaries and hidden decisions, not file count.
+\item Tests provide scoped evidence and should be linked to behaviour and requirements.
+\item Version control records change, while review and automated checks make change safer.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[requirement] A desired capability or constraint.
+\item[quality attribute] A nonfunctional property such as performance or reliability.
+\item[module] A component with a defined interface and responsibility.
+\item[architecture] Major system structure and its constraints.
+\item[unit test] A test of a small component in isolation.
+\item[refactoring] Internal restructuring that preserves intended external behaviour.
+\end{keyterms}
+
+\begin{questions}
+\item Why is ``the system should be fast'' an incomplete requirement?
+\item How can a mock make a test both easier and less trustworthy?
+\item What does a commit represent in a version-control system?
+\end{questions}
+
+\begin{exercises}
+\item Rewrite ``users can search quickly'' as a measurable requirement, including a workload and percentile.
+\item Propose modules for a small library checkout service and name one hidden decision per module.
+\item Create a failure report with observation, minimal reproduction, hypothesis, and verification plan.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Example: for 95 percent of searches over 100,000 catalog records, the service returns a result within 300 ms at 20 requests per second. The workload and percentile prevent the word ``quickly'' from remaining undefined.
+\item[2.] Separate catalog, membership, lending, and notification responsibilities. The catalog hides indexing; lending hides availability rules; the interface should make failure states explicit.
+\end{solutions}

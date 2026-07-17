@@ -1,0 +1,75 @@
+\chapter{Discrete Mathematics for Computer Science}
+\index{conditional probability}\index{function}\index{gradient}\index{graph}\index{relation}\index{set}
+
+\section{Why mathematics belongs here}
+Mathematics gives computer scientists languages for finite structures, uncertainty, proof, and change. The goal is not to decorate code with symbols. It is to state assumptions and relationships precisely enough that an argument can be checked.
+
+\section{Sets, functions, and relations}
+A set is a collection of distinct objects. $x\in A$ means that object $x$ is an element of set $A$. $A\subseteq B$ means every element of $A$ is also in $B$. The union $A\cup B$ contains elements in either set; the intersection $A\cap B$ contains elements in both; the difference $A\setminus B$ contains elements in $A$ but not $B$.
+
+A function $f:A\to B$ assigns exactly one element of codomain $B$ to each element of domain $A$. It can be injective, meaning distinct inputs have distinct outputs; surjective, meaning every codomain value is reached; or bijective, meaning both. These distinctions matter for encoding, indexing, and reversible transformations.
+
+A relation $R\subseteq A\times B$ is a set of ordered pairs. A relation on one set can be reflexive, symmetric, antisymmetric, or transitive. An equivalence relation partitions a set into equivalence classes. A partial order represents relationships such as dependency or containment without requiring every pair to be comparable.
+
+\section{Logic and proof}
+A proposition is a statement that is true or false. A predicate becomes a proposition when its variables receive values. Quantifiers state scope: $\forall x\in A\;P(x)$ means every element of $A$ satisfies $P$, while $\exists x\in A\;P(x)$ means at least one does. Negating quantifiers reverses them: $\lnot\forall x\,P(x)$ is equivalent to $\exists x\,\lnot P(x)$ under classical logic.
+
+Proof by contradiction assumes the negation of a claim and derives an impossibility. Proof by contrapositive proves $\lnot Q\Rightarrow\lnot P$ instead of $P\Rightarrow Q$. A counterexample disproves a universal statement, but one confirming example cannot prove it.
+
+\section{Graphs}
+Graph theory models relationships. For this section, let $G=(V,E)$ be a finite graph with vertex set $V$ and edge set $E$. The degree of an undirected vertex is the number of incident edge ends. A path is a sequence of vertices connected by edges. A cycle returns to its starting vertex without repeating internal vertices. A graph is connected if every pair of vertices has a path between them.
+
+Breadth-first search explores by distance from a start vertex using a queue. In an unweighted graph, the first time a vertex is discovered gives a shortest path in number of edges. The proof relies on processing all vertices at distance $d$ before any at distance $d+1$. With adjacency lists, the running time is $O(|V|+|E|)$ because each vertex and edge is inspected a constant number of times.
+
+\section{Counting and probability}
+The product rule says that if a process has $a$ choices followed by $b$ choices, it has $ab$ combined outcomes when choices are independent in the counting sense. The sum rule applies to disjoint alternatives. A permutation orders selected objects; a combination selects a subset without order. These rules underlie complexity bounds and cryptographic key-space estimates.
+
+Probability assigns a number between 0 and 1 to events. For events $A$ and $B$, conditional probability is
+\[
+  P(A\mid B)=\frac{P(A\cap B)}{P(B)}, \qquad P(B)>0,
+\]
+where $P(A\cap B)$ is the probability both occur. Bayes' rule follows by writing the joint probability in two ways:
+\[
+  P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}.
+\]
+The formula is not a guarantee that a positive test means a person has a condition; base rates and error rates matter.
+
+\section{Vectors and change}
+A vector is an ordered list of numbers. A matrix is a rectangular array representing a linear transformation or a collection of coefficients. The dot product of vectors $x=(x_1,\ldots,x_n)$ and $w=(w_1,\ldots,w_n)$ is $x\cdot w=\sum_{i=1}^{n}x_iw_i$. It appears in geometry, regression, and neural networks.
+
+The derivative of a function describes local rate of change. The gradient of a scalar function of several variables collects partial derivatives. Optimization algorithms use gradients to change parameters toward lower loss, but a gradient can lead to local minima, saddle points, or unstable steps. These mathematical concepts become concrete in the artificial-intelligence chapter.
+
+\begin{chaptersummary}
+\item Sets, functions, relations, and logic formalize objects, mappings, and statements.
+\item Graphs represent relationships and support traversal, path, and connectivity algorithms.
+\item Counting and probability quantify possibilities and uncertainty, subject to explicit assumptions.
+\item Vectors, matrices, dot products, and gradients support models in graphics, statistics, and machine learning.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[set] A collection of distinct objects.
+\item[function] A mapping assigning one output to each input.
+\item[relation] A set of ordered pairs expressing a relationship.
+\item[proposition] A statement with a truth value.
+\item[graph] Vertices and edges representing relationships.
+\item[conditional probability] Probability of one event given another.
+\item[gradient] Vector of partial derivatives of a scalar function.
+\end{keyterms}
+
+\begin{questions}
+\item What is the difference between a relation and a function?
+\item Why does a single counterexample disprove a universal claim?
+\item Why can a positive test result be misleading when a condition is rare?
+\end{questions}
+
+\begin{exercises}
+\item For $A=\{1,2,3\}$ and $B=\{3,4\}$, calculate $A\cup B$, $A\cap B$, and $A\setminus B$.
+\item Prove that an undirected graph has an even sum of vertex degrees.
+\item A disease has prevalence 1 percent, sensitivity 90 percent, and false-positive rate 5 percent. Express the probability of disease after a positive test using Bayes' rule.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] $A\cup B=\{1,2,3,4\}$, $A\cap B=\{3\}$, and $A\setminus B=\{1,2\}$.
+\item[2.] Each edge touches exactly two vertices, so counting edge endpoints gives $2|E|$. The sum of degrees therefore equals an even number.
+\item[3.] $P(D\mid +)=0.90(0.01)/(0.90(0.01)+0.05(0.99))\approx0.154$. The base rate is essential.
+\end{solutions}

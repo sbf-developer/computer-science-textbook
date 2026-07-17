@@ -1,0 +1,84 @@
+\chapter{Recursion, Iteration, and Mathematical Induction}
+\index{Hoare logic}\index{induction}\index{recursion}\index{recurrence}\index{invariant}
+
+\section{The same problem at smaller scale}
+Recursion solves a problem by solving smaller instances of the same problem. A recursive definition must include a base case and a recursive case that moves toward it. Without a base case, the computation does not terminate. Without progress, the recursive call may repeat an equivalent state forever.
+
+\codefile{recursion.py}{A recursive factorial function with an explicit domain check and base case.}
+
+For a nonnegative integer $n$, factorial is defined by
+\[
+  0! = 1, \qquad n! = n(n-1)! \text{ for } n>0.
+\]
+The function follows the definition. Calling \verb|factorial(5)| creates calls for 5, 4, 3, 2, 1, and 0, then returns 1, 1, 2, 6, 24, and 120 while unwinding. The call stack stores the suspended multiplications. An iterative version can use a loop and an accumulator, often reducing stack usage.
+
+\section{Recurrences and cost}
+If a recursive algorithm makes smaller calls, its cost can be described by a recurrence. For factorial, one multiplication occurs per level, so
+\[
+  T(0)=c, \qquad T(n)=T(n-1)+c.
+\]
+Expanding gives $T(n)=T(0)+nc$, which is $O(n)$. The result is mathematically simple, but the implementation can still fail for very large $n$ if recursion depth is limited.
+
+Merge sort has a different recurrence:
+\[
+  T(n)=2T(n/2)+cn.
+\]
+There are two half-size calls and a linear merge. Expanding by levels gives $\log_2 n$ levels, each with total work proportional to $n$, so the time is $O(n\log n)$. This derivation assumes $n$ is a power of two; ceilings and floors do not change the asymptotic result.
+
+\section{Induction as a proof method}
+Mathematical induction proves that a proposition $P(n)$ holds for all integers $n\geq n_0$. It has two parts. The base case proves $P(n_0)$. The inductive step assumes $P(k)$ for an arbitrary $k\geq n_0$ and proves $P(k+1)$. The assumption is not circular because it is used only to establish the next case.
+
+\begin{workedbox}
+Prove $1+2+\cdots+n=n(n+1)/2$. For the base case $n=1$, both sides equal 1. Assume the formula for $k$: $1+\cdots+k=k(k+1)/2$. Then
+\[
+  1+\cdots+k+(k+1)
+  = \frac{k(k+1)}{2}+k+1
+  = \frac{(k+1)(k+2)}{2}.
+\]
+This is the formula with $n=k+1$, so induction proves the claim for all positive integers.
+\end{workedbox}
+
+Strong induction permits assuming all earlier cases up to $k$, rather than only $P(k)$. It is useful when an object is built from several smaller objects, such as an integer being decomposed into factors.
+
+\section{Program proofs}
+A loop can be specified with a precondition, a postcondition, and an invariant. The precondition states what must be true before execution. The postcondition states what the program guarantees after termination. The invariant connects intermediate states to the final claim. Hoare logic writes a triple $\{P\}\ C\ \{Q\}$, where $P$ is the precondition, $C$ the command, and $Q$ the postcondition \citep{hoare1969axiomatic}.
+
+For a loop summing a list, an invariant can be: after processing the first $i$ elements, the accumulator equals the sum of those elements. Initialization holds for $i=0$. The body adds the next element and increments $i$, preserving the invariant. When $i=n$, the accumulator is the sum of all $n$ elements.
+
+\begin{cautionbox}
+A proof establishes a property of a model under stated assumptions. It does not prove that the source file is the one deployed, that the compiler is correct, that the input satisfies its contract, or that the hardware never fails. Those are separate assurance questions.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item Recursion requires a base case and progress toward it.
+\item Recurrences express the cost of recursive algorithms; expansion exposes their growth.
+\item Induction proves an infinite family of discrete claims through a base case and an inductive step.
+\item Program verification uses preconditions, postconditions, and invariants, but depends on model assumptions.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[recursion] A definition or computation that invokes smaller instances of itself.
+\item[base case] The directly solved case of a recursive definition.
+\item[recurrence] An equation describing a quantity in terms of smaller inputs.
+\item[induction] A proof method for claims indexed by integers or a well-founded structure.
+\item[invariant] A property maintained during a loop or transition system.
+\item[postcondition] A property expected after a command terminates.
+\end{keyterms}
+
+\begin{questions}
+\item What two conditions are required for a recursive function to terminate?
+\item Why does $T(n)=T(n-1)+c$ grow linearly?
+\item What is the role of the inductive hypothesis?
+\end{questions}
+
+\begin{exercises}
+\item Write an iterative factorial algorithm and state its loop invariant.
+\item Use induction to prove $2^0+2^1+\cdots+2^n=2^{n+1}-1$.
+\item Derive the recurrence and asymptotic time for a recursive function that splits an input in half and makes two recursive calls, doing constant work after the calls.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Initialize $result=1$ and multiply it by each integer from 1 through $n$. The invariant after processing $i$ is $result=i!$.
+\item[2.] The base case is $1=2-1$. If the sum through $k$ is $2^{k+1}-1$, adding $2^{k+1}$ gives $2^{k+2}-1$, the expression for $k+1$.
+\item[3.] $T(n)=2T(n/2)+c$. There are $\log_2 n$ levels and constant total work per level only if the split-call structure is counted as stated; the resulting time is $O(n)$ because there are $n$ leaves.
+\end{solutions}

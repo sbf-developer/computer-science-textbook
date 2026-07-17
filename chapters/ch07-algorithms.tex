@@ -1,0 +1,83 @@
+\chapter{Algorithms, Design, and Complexity}
+\index{amortized analysis}\index{binary search}\index{Big O}\index{invariant}\index{worst case}
+
+\section{An algorithm is a contract plus a method}
+An algorithm takes inputs from a specified domain and produces outputs satisfying a specification. A complete analysis asks at least four questions: Does it terminate? Is the output correct? How much time does it require? How much memory does it require? A procedure that is fast but wrong is not a successful algorithm.
+
+Algorithm design patterns include brute force, divide and conquer, greedy choice, dynamic programming, and graph traversal. A pattern is a reusable way to search the space of possible solutions. It is not a guarantee that the pattern fits a problem \citep{cormen2022algorithms,kleinberg2006algorithm}.
+
+\section{Searching}
+Linear search checks items one at a time. In the worst case it inspects all $n$ items, so its comparison count is $n$ and its time is $O(n)$. Binary search requires the input to be sorted. It compares the target with the middle item and discards half the remaining interval after each unequal comparison.
+
+\codefile{algorithms.py}{Binary search on a sorted list. The function returns an index or \texttt{None}.}
+
+The expected output is:
+
+\begin{lstlisting}
+4
+None
+\end{lstlisting}
+
+Let $T(n)$ be the maximum number of comparisons for an interval of size $n$. A binary-search step performs constant work and leaves at most $\lceil n/2\rceil$ items, giving
+\[
+  T(n) \leq T(\lceil n/2\rceil)+c.
+\]
+After $k$ steps, the interval is approximately $n/2^k$. It reaches size 1 when $2^k\geq n$, so $k\geq \log_2 n$. Therefore $T(n)=O(\log n)$ under the random-access array model. If finding the middle element required traversing a linked list, the conclusion would change.
+
+\section{Sorting and design choices}
+Insertion sort repeatedly inserts the next item into a sorted prefix. Its worst-case time is $O(n^2)$, but its best-case time is $O(n)$ for an already sorted list and it can perform well on small or nearly sorted inputs. Merge sort divides the input, sorts each half, and merges them in linear time per level, giving $O(n\log n)$ time and commonly $O(n)$ auxiliary space. Quicksort has expected $O(n\log n)$ time under suitable pivot behaviour but worst-case $O(n^2)$ without safeguards.
+
+The phrase ``faster algorithm'' is incomplete without an input model, cost metric, implementation, and workload. CPU time, memory traffic, network calls, energy, and human waiting time are different resources.
+
+\section{Big O and what it does not say}
+For functions $f$ and $g$ from nonnegative integers to nonnegative real numbers, $f(n)=O(g(n))$ means there exist constants $c>0$ and $n_0$ such that $f(n)\leq c g(n)$ for all $n\geq n_0$. The constants and the threshold are allowed to hide fixed setup costs. Big O is an asymptotic upper bound, not an exact runtime and not automatically a comparison for small inputs.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/complexity_plot.pdf}
+\caption{Normalized growth of representative functions. The logarithmic axes make growth rates comparable; the values are illustrative, not hardware benchmarks.}
+\label{fig:complexity-growth}
+\sourceNote{Generated reproducibly by \texttt{figures/complexity\_plot.py} from \texttt{data/complexity\_samples.csv}.}
+\end{figure}
+
+Worst-case complexity bounds the most expensive valid input of size $n$. Average-case complexity takes an expectation over a stated input distribution. Amortized complexity averages a sequence of operations while bounding the total cost, without claiming that each operation is cheap. Empirical performance measures a particular implementation on a particular machine and workload. These are related but not interchangeable.
+
+\begin{workedbox}
+Suppose an algorithm performs $3n^2+4n+7$ primitive operations. For $n\geq1$, $3n^2+4n+7\leq14n^2$, so the function is $O(n^2)$. The exact constants matter for engineering, while the quadratic term describes the dominant growth as $n$ becomes large.
+\end{workedbox}
+
+\section{Correctness by invariants}
+An invariant is a property maintained by every loop iteration. For binary search, a useful invariant is: if the target occurs in the input, it lies within the current inclusive interval. Initialization establishes the property for the full list. Each branch removes a region that cannot contain the target. Termination occurs when the interval is empty or the middle value matches. This proves the returned result under the sortedness and comparison assumptions.
+
+\begin{chaptersummary}
+\item Algorithm analysis includes termination, correctness, time, and space.
+\item Binary search is logarithmic only when its input and access model satisfy the required assumptions.
+\item Big O describes asymptotic growth and hides constants; worst-case, average-case, amortized, and empirical claims differ.
+\item Invariants connect loop execution to a correctness proof.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[algorithm] A finite method satisfying a specified input-output relation.
+\item[invariant] A property preserved throughout a computation.
+\item[Big O] An asymptotic upper bound up to constant factors.
+\item[worst case] Maximum cost over valid inputs of a given size.
+\item[amortized analysis] A bound on total cost over a sequence of operations.
+\item[divide and conquer] Solve subproblems, then combine their results.
+\end{keyterms}
+
+\begin{questions}
+\item What assumption makes binary search correct?
+\item Why can an $O(n^2)$ algorithm be preferable to an $O(n\log n)$ algorithm for some inputs?
+\item How does an average-case claim differ from an empirical benchmark?
+\end{questions}
+
+\begin{exercises}
+\item Prove that $5n+12$ is $O(n)$ by supplying valid constants for the definition.
+\item State a loop invariant for linear search that has not yet found the target.
+\item Design a brute-force algorithm for finding duplicate values and calculate its worst-case comparison count.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] For $n\geq1$, $5n+12\leq17n$, so choose $c=17$ and $n_0=1$.
+\item[2.] A valid invariant is: every inspected element before the current index is different from the target. The invariant supports correctness when the loop ends.
+\end{solutions}

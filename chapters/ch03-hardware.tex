@@ -1,0 +1,92 @@
+\chapter{Hardware, Processors, Memory, Storage, and Input/Output}
+\index{cache}\index{instruction set architecture}\index{locality}\index{memory hierarchy}\index{pointer}\index{processor}
+
+\section{From physical states to instructions}
+A transistor is an electronic device whose behaviour can be controlled so that it acts as a switch or amplifier. Integrated circuits combine many transistors. Logic gates combine into arithmetic circuits, registers, caches, and control logic. The exact physical implementation varies, but the programmer usually interacts with an \term{instruction set architecture} (ISA): the contract describing instructions, registers, data types, memory operations, and observable effects \citep{hennessy2017architecture}.
+
+The ISA is distinct from a microarchitecture. Two processors can implement the same ISA while differing in pipeline depth, cache size, branch prediction, energy use, and manufacturing process. This is another abstraction boundary: a compiler can target the ISA without knowing every circuit detail.
+
+\section{The processor cycle}
+An instruction typically has an operation code and operands. A simplified processor cycle is fetch an instruction from memory, decode its fields, read operands, execute an operation, and write results. Modern processors overlap many instructions and speculate about branches, so the cycle is a teaching model rather than a literal time sequence.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=12mm, every node/.style={font=\small}, procstep/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=27mm,minimum height=10mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[procstep] (fetch) {fetch};
+\node[procstep,right=of fetch] (decode) {decode};
+\node[procstep,right=of decode] (execute) {execute};
+\node[procstep,right=of execute] (write) {write result};
+\draw[arrow] (fetch)--(decode);
+\draw[arrow] (decode)--(execute);
+\draw[arrow] (execute)--(write);
+\draw[arrow] (write) to[bend left=35] (fetch);
+\end{tikzpicture}
+\caption{A simplified fetch-decode-execute loop. Pipelining overlaps stages, but the logical dependencies remain.}
+\label{fig:instruction-cycle}
+\sourceNote{Simplified from standard processor organization; see \citep{hennessy2017architecture}.}
+\end{figure}
+
+\section{The memory hierarchy}
+A processor needs storage close to the arithmetic units and larger storage farther away. Registers are small and very fast. Caches store recently used memory blocks. Main memory, usually dynamic random-access memory, is larger but slower and volatile. Persistent storage such as a solid-state drive retains data without power but has different latency and access granularity.
+
+The hierarchy works because programs often have \term{locality}. Temporal locality means recently used data is likely to be used again. Spatial locality means nearby addresses are likely to be used. A cache hit avoids a slower level; a cache miss pays the cost of fetching a block. Average performance can therefore depend more on access patterns than on the nominal speed of an arithmetic instruction.
+
+A simple average-memory-access model is
+\[
+  T = hT_{\mathrm{cache}} + (1-h)(T_{\mathrm{cache}}+T_{\mathrm{memory}}),
+\]
+where $T$ is expected access time, $h$ is the cache-hit probability, $T_{\mathrm{cache}}$ is the cache-access time, and $T_{\mathrm{memory}}$ is the additional time to obtain the data from the next level. The model assumes one cache level, independent accesses, and fixed costs. Real processors have several levels, parallel misses, prefetching, and contention.
+
+\section{Input and output}
+Input/output (I/O) devices connect computation to the outside world: keyboards, displays, sensors, network cards, and storage controllers. A device may signal the processor with an interrupt, or the processor may poll it. Direct memory access (DMA) allows a controller to transfer blocks to memory with limited processor involvement. The operating system provides safer abstractions such as files and sockets, which are introduced later.
+
+\section{Addresses and pointers}
+A memory address identifies a location in an address space. In C, a pointer is a value that can store an address of an object of a specified type. The expression \verb|&value| obtains an address, while \verb|*address| dereferences it and accesses the pointed-to object.
+
+\cfile{c_memory.c}{A minimal C example of an object, its address, and pointer dereferencing.}
+
+The expected output is:
+
+\begin{lstlisting}
+value=42
+same value through pointer=42
+\end{lstlisting}
+
+The pointer does not contain a second copy of 42. It contains a location from which the value can be read. Dereferencing an invalid pointer is undefined behaviour in C: the language specification does not promise a meaningful result. Memory safety is therefore a major systems concern.
+
+\begin{cautionbox}
+Names such as ``memory'' and ``storage'' are used differently across contexts. Main memory usually means volatile RAM; storage usually means persistent devices. Both are physical resources, but their lifetimes, access costs, and failure modes differ.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item An ISA is a programmer-visible contract; microarchitecture is one implementation of that contract.
+\item Processors execute instructions using registers, arithmetic units, control logic, and memory operations.
+\item Caches exploit temporal and spatial locality, so access patterns affect performance.
+\item Pointers represent addresses and enable low-level access, but invalid memory operations can be unsafe.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[transistor] A controllable electronic device used as a switch or amplifier.
+\item[ISA] Instruction set architecture, the contract between software and processor implementation.
+\item[register] Small processor-local storage.
+\item[cache] Fast storage holding copies of likely-to-be-used data.
+\item[locality] Predictable reuse in time or address space.
+\item[pointer] A value representing an address of an object or function.
+\end{keyterms}
+
+\begin{questions}
+\item Why can two processors run the same compiled program while having different performance?
+\item What does a cache miss add to the simplified timing model?
+\item Why is a pointer not the same as the object it points to?
+\end{questions}
+
+\begin{exercises}
+\item If a cache hit costs 2 ns, a miss probability is 0.1, and the additional memory cost is 80 ns, calculate the model's expected access time.
+\item Trace the C example and identify the type of each expression involving the pointer.
+\item Give one workload with strong spatial locality and one with weak spatial locality. Explain the prediction.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] $T=0.9(2)+0.1(2+80)=10$ ns.
+\item[2.] $\verb|address|$ has type pointer-to-int, $\verb|&value|$ has the same pointer type, and $\verb|*address|$ has type int and designates the object.
+\end{solutions}

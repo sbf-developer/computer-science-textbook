@@ -1,0 +1,81 @@
+\chapter{Operating Systems, Processes, Threads, Files, and Virtual Memory}
+\index{file}\index{kernel}\index{page fault}\index{process}\index{system call}\index{thread}
+
+\section{The operating system as a resource manager}
+An operating system is privileged software that manages hardware and provides abstractions to applications. It decides which computations receive processor time, maps virtual addresses to physical memory, mediates access to devices, and exposes interfaces such as files and network sockets. The kernel is the privileged core; system utilities and libraries run around it in less privileged contexts.
+
+The purpose of an abstraction is not only convenience. Isolation limits the damage that one faulty or hostile program can cause. A process can be given a private virtual address space, while the kernel controls which physical pages and devices it may access. This separation is a security boundary, though bugs in the kernel or hardware can weaken it \citep{arpaci2018ostep}.
+
+\section{Processes and threads}
+A \term{process} is an executing program together with its virtual address space and operating-system bookkeeping. It typically contains code, data, a heap for dynamic allocation, and one or more stacks. A \term{thread} is an execution context within a process. Threads in the same process share its address space, which makes communication convenient but also makes accidental interference possible.
+
+The scheduler chooses which runnable thread executes. A context switch saves the current execution state and restores another. Context switches have overhead, and the amount depends on the operating system, processor, cache state, and workload. A process can create a child process, replace its program image, or wait for another process. The exact interfaces differ across systems; portable applications normally use libraries or standardized APIs.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=7mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=37mm,minimum height=9mm,align=center}]
+\node[box] (app) {application process};
+\node[box,below left=of app] (user) {user mode\\narrower privileges};
+\node[box,below right=of app] (sys) {system call\\controlled entry};
+\node[box,below=22mm of app] (kernel) {kernel mode\\resource management};
+\draw[-{Latex},thick,draw=accentdark] (app)--(user);
+\draw[-{Latex},thick,draw=accentdark] (user)--(sys);
+\draw[-{Latex},thick,draw=accentdark] (sys)--(kernel);
+\draw[-{Latex},thick,draw=accentdark] (kernel) to[bend left=35] (app);
+\end{tikzpicture}
+\caption{A process normally runs with limited privileges and requests kernel services through controlled system-call boundaries.}
+\label{fig:os-boundary}
+\sourceNote{Simplified operating-system model; privilege boundaries are implementation dependent.}
+\end{figure}
+
+\section{Files and persistence}
+A file is a named sequence of bytes with metadata such as size, ownership, and timestamps. A directory maps names to file objects. File systems add structure for naming, allocation, permissions, recovery, and consistency. The abstraction does not guarantee that a successful write has reached durable media immediately; applications that require durability need the appropriate synchronization semantics.
+
+Permissions answer questions such as which subjects may read, write, or execute an object. Authentication identifies a subject; authorization checks the subject's allowed operation. Confusing these two concepts creates security defects.
+
+\section{Virtual memory}
+Virtual memory gives each process an address space that appears contiguous and private. The hardware memory-management unit translates virtual addresses to physical addresses using page tables. A page is a fixed-size region of virtual memory; a page fault occurs when the needed mapping is absent or access is not permitted. The kernel can load a page, reject the access, or terminate the process.
+
+Virtual memory enables isolation and convenient allocation, but it is not free. Translation lookaside buffers cache recent translations. Page faults can be extremely expensive relative to arithmetic, especially when they require storage I/O. A program that allocates a large array but touches only a few pages may behave differently from one that touches every page.
+
+\begin{workedbox}
+Suppose a virtual address has a page number and an offset. If page size is $2^p$ bytes, the lowest $p$ address bits form the offset and the remaining high bits identify the virtual page. For a 4096-byte page, $p=12$ because $2^{12}=4096$. The page table maps the high bits; the offset is copied unchanged. This decomposition assumes aligned, power-of-two page sizes.
+\end{workedbox}
+
+\section{Scheduling and failure}
+A scheduler may optimize response time, throughput, fairness, or deadline satisfaction. These goals can conflict. A batch system may favour throughput; an interactive system may favour short response time. No scheduling policy is universally best without a workload and objective.
+
+When a program crashes, the operating system can often terminate its process without terminating unrelated processes. This is a benefit of isolation, not a proof that the entire system is reliable. Shared files, databases, network services, kernel state, and human operators remain possible failure paths.
+
+\begin{chaptersummary}
+\item The operating system manages resources and offers abstractions with protection boundaries.
+\item Processes provide isolation; threads share process state and therefore require coordination.
+\item Files abstract persistent byte sequences, while permissions control operations on them.
+\item Virtual memory translates private-looking addresses into physical resources and introduces translation and paging costs.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[kernel] Privileged core of an operating system.
+\item[process] A running program with operating-system state and an address space.
+\item[thread] A schedulable execution context within a process.
+\item[system call] A controlled request from an application to the kernel.
+\item[page] A fixed-size virtual-memory region.
+\item[page fault] An exception caused by a missing or unauthorized page mapping.
+\end{keyterms}
+
+\begin{questions}
+\item Why do threads make communication easy and bugs more likely?
+\item What does a page table translate, and which part of an address can remain unchanged?
+\item Why does a successful file write not necessarily imply durable storage?
+\end{questions}
+
+\begin{exercises}
+\item Describe the resources that must be saved during a context switch.
+\item For a 4096-byte page, determine the offset-bit count and explain why.
+\item Design a scheduler objective for an interactive text editor. Name a competing objective and a possible trade-off.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] At minimum, the processor instruction pointer, registers, stack state, privilege state, and scheduler bookkeeping must be preserved sufficiently to resume the thread.
+\item[2.] The page has $2^{12}$ bytes, so 12 low-order bits encode offsets from 0 through 4095. The remaining bits identify the virtual page.
+\end{solutions}

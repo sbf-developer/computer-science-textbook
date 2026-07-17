@@ -1,0 +1,77 @@
+\chapter{Directions for Further Study}
+\index{capstone}\index{decomposition}\index{primary source}\index{reproduction}\index{technical reading}\index{trade-off}
+
+\section{A map of the field}
+Computer science is a connected set of specializations rather than a single ladder. The foundations developed here support several directions:
+
+\begin{description}
+\item[Algorithms and theory] Discrete mathematics, combinatorics, graph algorithms, approximation, randomized algorithms, complexity, and formal verification.
+\item[Systems] Operating systems, compilers, architecture, databases, networks, distributed systems, storage, and reliability.
+\item[Software engineering] Requirements, architecture, programming languages, testing, developer tools, maintenance, and socio-technical organization.
+\item[Artificial intelligence] Statistics, optimization, machine learning, perception, language, planning, robotics, and evaluation.
+\item[Security and privacy] Cryptography, secure systems, identity, privacy engineering, adversarial analysis, and incident response.
+\item[Human-centred computing] HCI, accessibility, information visualization, computer-supported cooperative work, and design research.
+\item[Data and society] Data management, empirical methods, governance, policy, ethics, and institutional consequences.
+\end{description}
+
+The boundaries are porous. A database researcher may use algorithms and distributed systems. A security engineer needs operating systems, networks, cryptography, and human factors. An AI engineer needs linear algebra, probability, optimization, software engineering, and evaluation.
+
+\section{A progression of practice}
+Build a sequence of projects whose complexity grows along several axes:
+
+\begin{enumerate}
+\item Write small pure functions and tests. Learn to read errors and use a debugger.
+\item Build a command-line program with files, validation, and a clear interface.
+\item Add a relational database and transactions. Inspect query plans.
+\item Build a network service with authentication, authorization, timeouts, logging, and tests.
+\item Deploy it with reproducible builds, monitoring, backups, and a rollback path.
+\item Conduct a benchmark or user evaluation and write a limitations section.
+\item Read a primary research paper, reproduce one result or implementation, and identify what did not transfer.
+\end{enumerate}
+
+Do not treat a project as complete when the happy path works. A strong project states its assumptions, handles invalid inputs, explains design trade-offs, reports measurements, and documents known limitations.
+
+\section{How to read technical material}
+Separate definitions, theorems, algorithms, empirical evidence, and opinions. For a theorem, identify hypotheses and conclusion. For an experiment, identify sample, comparison, measurement, and uncertainty. For an API, read the contract, error semantics, compatibility policy, and security guidance. For code, trace state, inputs, outputs, resources, and failure paths.
+
+When a paper seems difficult, first reconstruct its problem statement and vocabulary. Then implement a tiny special case. Derive one equation by hand. Reproduce one table or figure. Only then evaluate the paper's claims. Difficulty is often a missing prerequisite rather than evidence that the idea is inaccessible.
+
+\section{A personal curriculum}
+A practical next year could combine one theory course, one systems course, one software project, one statistical or machine-learning course, and one human or social context course. Keep a technical notebook containing definitions, invariants, failed attempts, benchmarks, diagrams, and questions. Explain work in writing. Teaching a concept exposes gaps that passive reading can hide.
+
+Use external tools responsibly. Documentation, compilers, tests, profilers, and code assistants can accelerate work, but the engineer remains responsible for understanding interfaces, checking outputs, protecting secrets, and evaluating correctness. Generated code is an input to review, not an authority.
+
+\section{The enduring habit}
+The durable habit of computer science is disciplined decomposition: define the problem, choose a model, state assumptions, construct a representation, derive consequences, implement, measure, and revise. That habit scales from a five-line function to a distributed service or a research program.
+
+\begin{chaptersummary}
+\item Computer science offers interconnected paths through theory, systems, software, AI, security, HCI, and society.
+\item Projects should increase not only feature count but also responsibility for correctness, failure, security, and evidence.
+\item Technical reading becomes manageable when definitions, assumptions, methods, results, and limitations are separated.
+\item The central transferable practice is disciplined decomposition followed by implementation and measurement.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[primary source] Original research, standard, specification, or documentation reporting a method or result.
+\item[reproduction] Re-running a result under the documented conditions.
+\item[limitation] A boundary on where a method or claim should be trusted.
+\item[trade-off] A choice that improves one objective while imposing a cost on another.
+\item[decomposition] Splitting a problem into parts with explicit relationships.
+\end{keyterms}
+
+\begin{questions}
+\item Which prerequisite would you study before distributed machine learning, and why?
+\item What makes a project evidence-based rather than merely functional?
+\item Why should generated code be reviewed like code from any other source?
+\end{questions}
+
+\begin{exercises}
+\item Create a six-month study plan with one theory topic, one systems topic, one project, and one evaluation activity per month.
+\item Select a primary source from the bibliography and write its problem, method, result, assumptions, and limitation in five paragraphs.
+\item Design a capstone that combines a database, network API, authentication, accessible interface, monitoring, and an empirical evaluation.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] A valid plan alternates foundational mathematics, programming practice, systems, data, security, and a complete project. It should include time for revision and debugging rather than only new topics.
+\item[2.] The answer must distinguish what the source proves or measures from what the reader infers. Reproducing one narrow result is stronger than summarizing an abstract alone.
+\end{solutions}

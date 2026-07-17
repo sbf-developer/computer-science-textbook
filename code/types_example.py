@@ -1,0 +1,7 @@
+def mean(values: list[float]) -> float:
+    if not values:
+        raise ValueError("values must not be empty")
+    return sum(values) / len(values)
+
+
+print(mean([2.0, 4.0, 6.0]))

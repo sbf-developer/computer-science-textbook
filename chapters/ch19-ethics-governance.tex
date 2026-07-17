@@ -1,0 +1,65 @@
+\chapter{Privacy, Ethics, Social Consequences, Governance, and Responsibility}
+\index{accountability}\index{data minimization}\index{differential privacy}\index{fairness}\index{governance}\index{privacy}
+
+\section{Technical systems make normative choices}
+A system's design determines who can act, what is visible, what is recorded, and which errors are tolerated. Those are not purely technical facts. Ethical analysis asks who benefits, who bears risks, what rights or duties apply, and whether affected people can contest outcomes. The analysis should be grounded in system behaviour and institutions rather than vague claims that technology is neutral.
+
+The ACM Code of Ethics emphasizes contributing to society and human well-being, avoiding harm, being honest and trustworthy, respecting privacy, and maintaining professional competence \citep{acm2018ethics}. A professional duty does not mean that every dilemma has one mechanical answer. It does mean that foreseeable consequences, uncertainty, conflicts of interest, and affected stakeholders should be made explicit.
+
+\section{Privacy and data governance}
+Privacy is not simply secrecy. It can include control over disclosure, appropriate use, contextual integrity, freedom from surveillance, and the ability to participate without unjustified inference. Data minimization reduces collection to what a purpose requires. Purpose limitation restricts reuse beyond the stated purpose. Retention limits reduce the time during which data can be exposed.
+
+The General Data Protection Regulation is a legal regime with defined roles, rights, obligations, and jurisdictional conditions, not a universal summary of privacy ethics \citep{eu2016gdpr}. Legal compliance is a floor for a given context. Ethical design may require stronger protections where law is incomplete or enforcement is uncertain.
+
+Anonymization claims require a threat model. Removing names does not automatically remove re-identification risk when records can be linked with other data. Differential privacy formalizes a randomized release guarantee \citep{dwork2014privacy}. For neighbouring datasets $D$ and $D'$ that differ in one person's record, a mechanism $M$ is $\varepsilon$-differentially private if, for every output set $S$,
+\[
+  P[M(D)\in S]\leq e^{\varepsilon}P[M(D')\in S].
+\]
+Here $P[\cdot]$ denotes probability, $e$ is the base of natural logarithms, $\varepsilon\geq0$ is a privacy parameter, $M$ is the release mechanism, and $S$ is any measurable set of outputs. Smaller $\varepsilon$ generally gives a stronger guarantee at a cost in utility, but composition across repeated releases must be accounted for \citep{dwork2014privacy}.
+
+\section{Fairness and harm}
+Fairness is not one scalar property. Group parity, equalized error rates, calibration, individual similarity, and procedural fairness can conflict when base rates differ. A technical fairness metric does not decide which value should govern a high-stakes decision. The decision context, affected groups, legal duties, and error costs matter.
+
+Automation can shift work, authority, and accountability. A human in the loop is not automatically meaningful oversight if the human lacks time, information, authority, or a realistic ability to disagree. Predictive systems can also change behaviour: a risk score used for resource allocation may alter the data later used to evaluate the score.
+
+\section{Governance and accountability}
+Governance establishes decision rights, review processes, documentation, incident response, auditability, and routes for appeal. The NIST AI Risk Management Framework organizes activities around governing, mapping, measuring, and managing risks \citep{nist2023airmf}. Frameworks guide work; they do not substitute for domain expertise, affected-person participation, or enforceable responsibility.
+
+Responsible practice includes impact assessments, data provenance, model cards or system documentation, access controls, red-team exercises, independent review, monitoring, and a plan to stop or roll back harmful functionality. It also includes refusing a technically feasible project when its harms cannot be acceptably controlled.
+
+\begin{cautionbox}
+Ethical analysis is not a decorative paragraph added after deployment. It affects requirements, data collection, model choice, access control, interface design, ownership, and evaluation. A late ethics review may identify a problem that cannot be repaired without changing the system's purpose.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item System design distributes power, visibility, opportunities, and risks.
+\item Privacy includes contextual use and governance, not only encryption or removal of names.
+\item Fairness criteria can conflict; choosing among them requires normative and contextual judgement.
+\item Governance makes accountability, evidence, appeals, monitoring, and intervention operational.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[privacy] Appropriate control and protection of information and participation.
+\item[data minimization] Collecting only data needed for a specified purpose.
+\item[differential privacy] A formal bound on how one person's data changes release probabilities.
+\item[fairness] A family of contested properties concerning treatment and outcomes.
+\item[governance] Processes assigning authority, accountability, review, and intervention.
+\item[professional responsibility] Duties arising from foreseeable effects of technical work.
+\end{keyterms}
+
+\begin{questions}
+\item Why is legal compliance not identical to ethical adequacy?
+\item Why can fairness metrics conflict?
+\item What makes human oversight meaningful rather than nominal?
+\end{questions}
+
+\begin{exercises}
+\item Create a data-governance table with purpose, data fields, access, retention, and deletion rules for a small application.
+\item Explain how repeated differentially private releases can weaken a total privacy guarantee.
+\item Map an automated decision system's stakeholders, affected groups, decision owner, and appeal route.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] For each field, document why it is necessary, who can access it, how long it is retained, and how a subject can request correction or deletion where applicable.
+\item[2.] Each release consumes part of a privacy budget under composition. Even if each release is individually bounded, the combined mechanism can reveal more unless the total budget is controlled.
+\end{solutions}

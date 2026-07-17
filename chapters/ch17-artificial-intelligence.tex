@@ -1,0 +1,94 @@
+\chapter{Artificial Intelligence, Machine Learning, Neural Networks, and Language Models}
+\index{artificial intelligence}\index{attention}\index{generalization}\index{machine learning}\index{neural network}\index{token}
+
+\section{What the terms mean}
+Artificial intelligence (AI) is a broad label for systems designed to perform tasks associated with perception, prediction, reasoning, planning, language, or action. It does not identify one mechanism. Some AI systems use symbolic rules, some use search, some use probabilistic models, and some learn parameters from data.
+
+Machine learning is the study of methods that fit a model from data so that it can make predictions or decisions on new cases \citep{mitchell1997ml}. In supervised learning, examples pair inputs with target outputs. In unsupervised learning, the system seeks structure without supplied target labels. In reinforcement learning, an agent chooses actions and receives rewards or other feedback from an environment.
+
+\section{A mathematical learning problem}
+Let $x$ denote an input, $y$ a target, and $f_\theta(x)$ a model with parameters $\theta$. A loss function $L(f_\theta(x),y)$ measures disagreement between prediction and target. Given training data $D=\{(x_i,y_i)\}_{i=1}^{n}$, empirical risk minimization chooses parameters that minimize
+\[
+  \hat{R}(\theta)=\frac{1}{n}\sum_{i=1}^{n}L(f_\theta(x_i),y_i).
+\]
+Here $n$ is the number of examples, $i$ indexes an example, and $\theta$ is the parameter vector. The formula assumes examples and loss measurements are comparable. It does not guarantee low error on future data: generalization depends on data distribution, model capacity, optimization, and leakage controls \citep{bishop2006prml}.
+
+\codefile{ml_linear.py}{Gradient descent fitting a line to three labelled examples.}
+
+The expected output is:
+
+\begin{lstlisting}
+2.0 1.0
+\end{lstlisting}
+
+The model is $\hat y=wx+b$. The code computes prediction errors, accumulates derivatives of squared error, and updates the weight $w$ and bias $b$. The learning rate controls step size. This tiny example is educational: it lacks a train-test split, regularization, noise analysis, and numerical safeguards.
+
+\section{Neural networks}
+A neuron computes a weighted sum followed by a nonlinear activation:
+\[
+  h=\phi\left(\sum_{j=1}^{d}w_jx_j+b\right),
+\]
+where $x_j$ is input feature $j$, $w_j$ is its weight, $b$ is a bias, $d$ is the number of features, and $\phi$ is an activation function. Layers compose such transformations. Backpropagation applies the chain rule to compute how a loss changes with respect to parameters. Gradient descent then updates parameters in a direction intended to reduce loss.
+
+Neural networks can approximate complex functions, but expressive capacity does not guarantee useful behaviour. Data quality, objective choice, distribution shift, calibration, and evaluation design remain decisive. A model can achieve high average accuracy while failing on a subgroup or on rare but consequential cases.
+
+\section{Attention and language models}
+Modern language models commonly represent text as tokens, discrete units selected by a tokenizer. A language model estimates a distribution over a next token conditioned on preceding context. Pretraining usually optimizes a predictive objective over large corpora; later stages may adapt behaviour through supervised examples, preference signals, or tool interfaces.
+
+The Transformer introduced an architecture based on attention rather than recurrence \citep{vaswani2017attention}. Let $m$ be the number of queries, $\ell$ the number of keys and values, $d_k$ the query/key width, and $d_v$ the value width. With $Q\in\mathbb{R}^{m\times d_k}$, $K\in\mathbb{R}^{\ell\times d_k}$, and $V\in\mathbb{R}^{\ell\times d_v}$, scaled dot-product attention is
+\[
+  \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.
+\]
+Here $\mathbb{R}$ denotes the real numbers and $K^\top$ is the transpose of $K$. The product $QK^\top$ scores how compatible each query is with each key. Division by $\sqrt{d_k}$ controls score scale. Row-wise softmax converts scores $z_j$ into weights $\exp(z_j)/\sum_{r=1}^{\ell}\exp(z_r)$, where $\exp$ is the exponential function; the weights are nonnegative and sum to 1. The weighted values form the output. The equation is a differentiable computation; it is not a formal explanation of human attention.
+
+\codefile{attention.py}{A small numerical demonstration of softmax weights used in attention.}
+
+The expected output is:
+
+\begin{lstlisting}
+[0.665, 0.245, 0.09]
+\end{lstlisting}
+
+Large language models can produce coherent text without a guarantee that each claim is true. Token prediction is not the same objective as factual verification, causal understanding, or grounded perception. Training data can contain errors, stereotypes, private material, and copyrighted content. Evaluation should test the intended task, uncertainty, robustness, subgroup behaviour, privacy, and misuse pathways \citep{bender2021stochastic}.
+
+\section{Evaluation and deployment}
+Separate training, validation, and test data when estimating generalization. Avoid leakage: information derived from the evaluation set must not influence fitting or model selection. Accuracy is appropriate only when the error costs are symmetric and class balance is relevant. For a medical alert or safety controller, false negatives and false positives may have different consequences.
+
+Machine-learning systems include data pipelines, feature processing, model code, hardware, interfaces, monitoring, and human decisions. A model metric alone is not a system evaluation. Production drift can change input distributions, labels, incentives, and the meaning of the target. Machine-learning engineering therefore requires versioned data, reproducible training, monitoring, rollback, and accountability \citep{amershi2019mlse}.
+
+\begin{cautionbox}
+This chapter describes technical foundations as of July 2026. Individual models, products, benchmarks, and interface conventions change rapidly. The durable ideas are representation, objectives, optimization, generalization, evaluation, and governance.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item AI is a broad family of methods; machine learning fits models from data for prediction or decision.
+\item Loss minimization describes training but does not guarantee generalization, fairness, or factuality.
+\item Neural networks compose weighted nonlinear transformations and use differentiation for learning.
+\item Transformers use attention to mix context; language-model outputs require task-specific evaluation and verification.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[supervised learning] Learning from inputs paired with target outputs.
+\item[loss function] A numerical measure of prediction disagreement.
+\item[generalization] Performance on data beyond the fitting examples.
+\item[neural network] Composed parameterized nonlinear transformations.
+\item[attention] A weighted interaction among representations.
+\item[token] A unit used to represent text for a language model.
+\end{keyterms}
+
+\begin{questions}
+\item Why can minimizing training loss fail to produce useful future predictions?
+\item What do the query, key, and value matrices do in attention?
+\item Why is a language model's fluent answer not evidence of factual correctness?
+\end{questions}
+
+\begin{exercises}
+\item Split a small labelled dataset into training and test sets and explain which choices would cause leakage.
+\item Derive the gradient of squared error $(wx+b-y)^2$ with respect to $w$ and $b$.
+\item Design an evaluation matrix for a classifier where false negatives cost more than false positives.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Use disjoint examples and fit preprocessing parameters only on training data. Computing a normalization mean over all examples before splitting leaks test information.
+\item[2.] Let $e=wx+b-y$. By the chain rule, $\partial e^2/\partial w=2ex$ and $\partial e^2/\partial b=2e$.
+\end{solutions}

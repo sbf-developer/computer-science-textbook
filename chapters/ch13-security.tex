@@ -1,0 +1,79 @@
+\chapter{Cybersecurity, Cryptography, Authentication, and Threat Modelling}
+\index{authentication}\index{authorization}\index{cryptographic hash}\index{encryption}\index{HMAC}\index{threat model}
+
+\section{Security as a system property}
+Cybersecurity protects systems, data, and people against accidental and deliberate threats. The familiar confidentiality, integrity, and availability triad is a starting vocabulary, not a complete security definition. Confidentiality concerns who can learn information. Integrity concerns whether information or behaviour has been altered without authorization. Availability concerns whether authorized users can obtain service when needed.
+
+Security is relational. A design is secure against a threat model: a statement of assets, adversaries, capabilities, trust assumptions, and acceptable outcomes. A system can be secure against a remote unauthenticated attacker but insecure against a malicious administrator. If the adversary model is unstated, the word ``secure'' is underspecified.
+
+\section{Threat modelling}
+Begin by listing assets and entry points. An asset can be a secret key, account, personal record, service, or safety property. An attack surface includes exposed interfaces, dependencies, credentials, update channels, and physical access. For each asset, ask what can go wrong, how likely or severe it would be, and which control reduces the risk.
+
+A control can prevent, detect, limit, or recover from harm. Least privilege gives a component only the permissions required for its function. Defence in depth uses independent layers so that one failure does not immediately expose the asset. Secure defaults make the safer option the default configuration \citep{saltzer1975protection}.
+
+\section{Cryptographic building blocks}
+Symmetric encryption uses one secret key for encryption and decryption. Its security depends on the key remaining secret and on a sound mode and implementation. Public-key cryptography uses a key pair: a public key can be shared, while a private key is controlled by its owner. Digital signatures use the private key to produce evidence that can be verified with the public key, subject to the scheme and key-management assumptions.
+
+A cryptographic hash maps an arbitrary input to a fixed-length digest. A secure hash aims to make it computationally infeasible to find a preimage for a chosen digest, a second preimage for a given message, or any collision, depending on the property. A hash is not encryption: it does not provide recovery of the original message.
+
+\codefile{crypto_demo.py}{A demonstration of a SHA-256 digest and an HMAC. It is not a password-storage recipe.}
+
+The expected output has the following form:
+
+\begin{lstlisting}
+SHA-256: <64 hexadecimal characters>
+HMAC hex length: 64
+HMAC verifies: True
+\end{lstlisting}
+
+An HMAC combines a secret key, a message, and a hash to produce an integrity tag. The example prints the length of the hexadecimal rendering, not the 32-byte binary tag. Verification must use a constant-time comparison where timing leakage matters. The example uses standard-library primitives to demonstrate interfaces; production cryptographic protocols should use reviewed libraries and documented constructions.
+
+\section{Authentication and authorization}
+Authentication answers ``which subject is presenting this credential?'' Authorization answers ``what may that subject do?'' A password is a knowledge factor. A hardware key is a possession factor. A biometric is an inherence factor, with special privacy and recovery concerns. Multi-factor authentication combines independent factors, but two copies of the same type are not automatically independent.
+
+NIST's Digital Identity Guidelines revision 4, published in 2025, specifies authentication and authenticator-management requirements for its scope and distinguishes assurance levels \citep{nist2025sp63b4}. Standards are not magic: deployment must still choose enrollment, recovery, revocation, logging, and user-support procedures.
+
+Passwords should not be stored as plaintext or as fast unsalted hashes. Password verification normally uses a password hashing function designed to make guessing expensive, with a unique salt per password and an operationally chosen work factor. Rate limiting, breach response, and recovery flows matter as much as the database representation.
+
+\section{Secure software}
+Validate inputs according to the expected grammar and semantic constraints. Use parameterized database queries. Encode output for its context. Protect secrets from logs and source control. Apply updates and minimize dependencies. Treat authorization checks as server-side decisions, not as user-interface decorations.
+
+Security testing includes static analysis, dependency review, fuzzing, penetration testing, and abuse-case testing. A scan result is evidence requiring triage, not an automatic severity truth. Conversely, a clean scan does not establish absence of vulnerabilities.
+
+\begin{cautionbox}
+Never implement cryptographic algorithms merely to learn how they work and then use the result to protect real secrets. Learning code can omit side-channel resistance, randomness requirements, key rotation, error handling, and protocol composition properties.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item Security claims require an explicit threat model and protected assets.
+\item Cryptographic primitives provide distinct properties: encryption, hashing, authentication codes, and signatures are not interchangeable.
+\item Authentication identifies a subject; authorization determines permitted actions.
+\item Secure engineering includes defaults, least privilege, input boundaries, updates, logging, testing, and recovery.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[confidentiality] Protection against unauthorized disclosure.
+\item[integrity] Protection against unauthorized alteration.
+\item[availability] Access for authorized users when needed.
+\item[threat model] Explicit assumptions about assets, adversaries, and outcomes.
+\item[hash] Fixed-size digest function with security properties.
+\item[authentication] Identification of a presenting subject.
+\item[authorization] Decision about allowed actions.
+\end{keyterms}
+
+\begin{questions}
+\item Why is a hash not an encrypted message?
+\item Why does a threat model change the meaning of ``secure''?
+\item Why are authentication and authorization separate operations?
+\end{questions}
+
+\begin{exercises}
+\item Threat-model a note-taking application. List two assets, three entry points, two adversaries, and one control per asset.
+\item Explain why a unique salt does not have to be secret.
+\item Design an authorization rule for a shared document and identify a confused-deputy risk.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Assets may include notes and session credentials. Entry points include login, file upload, and API requests. Controls can include access checks, parameterized storage, and secure session expiry.
+\item[2.] The salt prevents identical passwords from producing identical stored values and defeats precomputed tables. Its purpose does not require secrecy, although it must be stored with the password hash.
+\end{solutions}

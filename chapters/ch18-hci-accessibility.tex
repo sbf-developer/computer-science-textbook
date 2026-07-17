@@ -1,0 +1,76 @@
+\chapter{Human-Computer Interaction and Accessible System Design}
+\index{accessibility}\index{evaluation}\index{human-computer interaction}\index{user interface}\index{usability}\index{user research}
+
+\section{Systems are used by people}
+Human-computer interaction (HCI) studies how people use computational systems and how interfaces can support effective, safe, and meaningful activity. A technically correct system can fail if users cannot discover its operations, understand its state, recover from errors, or complete tasks within their constraints.
+
+A user interface creates a mental model: a user's working explanation of what the system does. Labels, layout, feedback, and consistent behaviour help the model match the actual system. An affordance is a possible action suggested by an object's appearance or context. The concept is useful, but an apparent affordance can still be misleading if the system's rules differ.
+
+\section{Human-centred design}
+Human-centred design begins with people, tasks, contexts, and constraints. A practical cycle is investigate, define a problem, sketch alternatives, prototype, test with representative users, and revise. The cycle is not a claim that all design can be reduced to a fixed sequence. It is a way to make assumptions observable and invite evidence early.
+
+Usability includes effectiveness, efficiency, and satisfaction in a specified context. A usability test should specify the task, participant population, success criterion, observation method, and ethical safeguards. A small qualitative test can reveal severe conceptual problems; it cannot estimate a population percentage with the precision of a probability sample.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=9mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=29mm,minimum height=10mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[box] (understand) {understand people\\and context};
+\node[box,right=of understand] (define) {define task\\and constraints};
+\node[box,right=of define] (prototype) {prototype\\alternative};
+\node[box,below=of prototype] (evaluate) {evaluate with\\evidence};
+\node[box,left=of evaluate] (iterate) {revise\\assumptions};
+\draw[arrow] (understand)--(define);
+\draw[arrow] (define)--(prototype);
+\draw[arrow] (prototype)--(evaluate);
+\draw[arrow] (evaluate)--(iterate);
+\draw[arrow] (iterate) to[bend left=25] (understand);
+\end{tikzpicture}
+\caption{Human-centred design is an iterative evidence loop rather than a one-time visual styling step.}
+\label{fig:hci-loop}
+\sourceNote{Pedagogical synthesis of common user-centred design practices.}
+\end{figure}
+
+\section{Accessibility}
+Accessibility means that people with varied abilities can perceive, operate, understand, and robustly use a system. It includes visual, auditory, motor, speech, cognitive, and situational constraints. A keyboard user, a screen-reader user, a person with low vision, and a person using a slow connection may encounter different barriers.
+
+Accessible design includes semantic structure, keyboard operation, visible focus, meaningful labels, sufficient contrast, captions and transcripts, error messages that identify recovery steps, and content that remains usable under zoom. The Web Content Accessibility Guidelines provide testable principles and success criteria, but conformance is not identical to a good experience for every person \citep{wcag2023}.
+
+Do not encode meaning only in colour. Do not remove focus indicators merely because they look inconvenient. Make controls large enough to operate and ensure time limits can be extended when the task does not require urgency. Accessibility should be considered during requirements and architecture because retrofitting a blocked interaction can be expensive.
+
+\section{Evaluation methods}
+Heuristic evaluation asks trained reviewers to inspect an interface against principles such as visibility of system status, consistency, error prevention, and recovery. Interviews reveal goals and language. Observation reveals workarounds that users may not report. Controlled experiments can compare outcomes under specified conditions, but they require careful assignment, measurement, and interpretation.
+
+Design decisions should be traceable to an identified user need or measured problem. Aesthetic preference is legitimate in some contexts, but it should not be confused with evidence of usability or accessibility.
+
+\begin{chaptersummary}
+\item HCI treats usability and human context as system requirements, not decoration.
+\item Mental models, feedback, consistency, error recovery, and discoverability affect task success.
+\item Accessibility covers varied abilities and situations and should be designed from the beginning.
+\item Evaluation methods answer different questions; qualitative insight and quantitative estimation should not be conflated.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[HCI] Human-computer interaction.
+\item[mental model] A user's working explanation of system behaviour.
+\item[usability] Effectiveness, efficiency, and satisfaction in context.
+\item[accessibility] Ability to perceive, operate, understand, and robustly use a system.
+\item[affordance] An action suggested by an object or interface context.
+\item[prototype] A partial representation used to test an idea.
+\end{keyterms}
+
+\begin{questions}
+\item Why can a visually attractive interface be unusable?
+\item Why should colour not be the only carrier of meaning?
+\item What can observation reveal that an interview might miss?
+\end{questions}
+
+\begin{exercises}
+\item Audit a simple form for labels, keyboard operation, focus, error recovery, and zoom.
+\item Design a five-minute usability test for a search interface, including success criteria.
+\item Describe a situational impairment that affects an otherwise non-disabled user.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Check that every input has a programmatically associated label, tab order is logical, focus is visible, errors identify fields and fixes, and the page remains usable at increased zoom.
+\item[2.] Ask participants to find a specified item, measure completion and time, and observe errors. Do not claim a population rate from five participants.
+\end{solutions}

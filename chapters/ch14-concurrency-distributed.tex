@@ -1,0 +1,82 @@
+\chapter{Concurrency, Parallelism, Distributed Systems, and Cloud Computing}
+\index{cloud computing}\index{concurrency}\index{distributed system}\index{mutex}\index{parallelism}\index{replication}
+
+\section{Many activities at once}
+Concurrency concerns the structure of multiple activities whose execution intervals overlap. Parallelism means that multiple computations physically execute at the same time, often on different cores. A program can be concurrent without being parallel, and parallel hardware can execute a non-concurrent algorithm by partitioning work.
+
+Concurrency is difficult because operations that look indivisible in source code may consist of several machine steps. If two threads execute \verb|counter += 1| on shared state, each may read the same old value, compute a new value, and overwrite the other's result. The lost update is a race condition: the result depends on an uncontrolled ordering.
+
+\codefile{concurrency.py}{A deterministic use of a thread pool to apply a function to independent inputs.}
+
+The expected output is:
+
+\begin{lstlisting}
+[2, 4, 6, 8]
+\end{lstlisting}
+
+The example avoids shared mutation. The pool still has scheduling behaviour, but the mapped results preserve input order. It does not prove that threads improve performance; Python runtime details, workload, and I/O behaviour matter.
+
+\section{Coordination}
+A mutex, or mutual-exclusion lock, protects a critical section so that at most one thread enters it at a time. A condition variable lets a thread sleep until a predicate may be true. An atomic operation appears indivisible with respect to specified concurrent accesses. Immutability and message passing can reduce shared-state races.
+
+Locks introduce their own risks. Deadlock can occur when there is mutual exclusion, hold-and-wait, no preemption, and a circular wait. Consistent lock ordering can remove circular wait for a known set of locks. Timeouts and cancellation can improve recovery but require careful cleanup.
+
+\section{Distributed systems}
+A distributed system has components that communicate over a network and may fail independently. Network delay is variable. Messages can be lost, duplicated, delayed, or reordered. A process can fail silently from another process's perspective. There is no single clock that all components can read as a perfect global time source \citep{lamport1978time}.
+
+Replication stores multiple copies to improve availability or latency, but replicas can diverge. Consistency describes which reads are allowed relative to writes. Some stronger consistency guarantees require coordination and can reduce availability under partitions. ``Eventual consistency'' means replicas converge if updates stop and communication continues; it does not specify how quickly or what a reader sees before convergence.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=13mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=31mm,minimum height=10mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[box] (a) {service A};
+\node[box,right=of a] (b) {service B};
+\node[box,below=of a] (c) {replica C};
+\node[box,below=of b] (d) {client D};
+\draw[arrow] (a)--node[above]{message} (b);
+\draw[arrow] (b)--node[right]{update} (d);
+\draw[arrow] (a)--node[left]{replicate} (c);
+\draw[arrow] (c)--node[below]{read} (d);
+\end{tikzpicture}
+\caption{A distributed system has multiple communication paths and independent failure points. An update and a read can observe different replicas.}
+\label{fig:distributed-paths}
+\sourceNote{Pedagogical topology; real systems may use leaders, quorums, logs, or peer-to-peer protocols.}
+\end{figure}
+
+\section{Cloud computing}
+Cloud computing packages remote compute, storage, and networking as services. Virtual machines emulate hardware interfaces; containers isolate processes while sharing a host kernel; orchestration schedules workloads across machines. ``Cloud'' changes the procurement and operational model, not the underlying limits of latency, capacity, failure, and security.
+
+A service-level objective (SLO) states a target such as a percentage of requests under a latency threshold. A service-level indicator (SLI) is the measured quantity. A service-level agreement can attach consequences to a commitment. These should be based on user-relevant measurements rather than infrastructure counts alone.
+
+\begin{chaptersummary}
+\item Concurrency describes overlapping activities; parallelism describes simultaneous physical execution.
+\item Shared mutable state requires synchronization or a design that removes the sharing.
+\item Distributed systems face variable delay, partial failure, reordering, and lack of a perfect global clock.
+\item Cloud platforms provide abstractions for remote resources but do not remove operational trade-offs.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[concurrency] Multiple activities that can overlap in time.
+\item[parallelism] Simultaneous physical execution of computations.
+\item[race condition] Outcome depending on uncontrolled event ordering.
+\item[mutex] Mutual-exclusion lock.
+\item[replication] Maintaining multiple copies of data or service state.
+\item[consistency] Rules about visibility and ordering of distributed updates.
+\end{keyterms}
+
+\begin{questions}
+\item Why can concurrency exist on one processor core?
+\item What makes a distributed failure different from a local crash?
+\item Why can replication improve availability while making consistency harder?
+\end{questions}
+
+\begin{exercises}
+\item Draw an interleaving that loses one increment when two threads update a shared counter.
+\item Give a deadlock example with two locks and show how a global ordering prevents it.
+\item Define an SLI and SLO for a document-download service, including a measurement window.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Both threads read 0, both compute 1, and both write 1. Two requested increments produce a stored value of 1.
+\item[2.] Require every code path to acquire lock A before lock B. The circular wait A to B to A cannot form if all paths follow the same order.
+\end{solutions}

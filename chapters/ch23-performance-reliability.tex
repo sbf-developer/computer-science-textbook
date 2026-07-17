@@ -1,0 +1,69 @@
+\chapter{Performance, Reliability, and Operational Quality}
+\index{availability}\index{backpressure}\index{latency}\index{reliability}\index{tail latency}\index{throughput}
+
+\section{Performance is multi-dimensional}
+Performance describes resource use and response under a workload. Common dimensions include latency, throughput, memory, CPU utilization, storage operations, network traffic, and energy. A system can improve one dimension while worsening another. A low average latency can coexist with unacceptable tail latency for a small but important fraction of requests.
+
+Little's Law relates average number of items $L$, average arrival rate $\lambda$, and average time in the system $W$ \citep{little1961proof}:
+\[
+  L=\lambda W.
+\]
+Here $L$ is measured in items, $\lambda$ in items per unit time, and $W$ in units of time. The law assumes a stable system over the measurement interval and counts the same population at entry and exit. It is a conservation relationship, not a complete queueing model.
+
+If a service receives 20 requests per second and each request spends 0.25 seconds in the system on average, the average number in the system is $20\times0.25=5$. This does not say that every request takes 0.25 seconds or that five workers are sufficient; concurrency, service time distribution, and queueing matter.
+
+\section{Profiling and optimization}
+Optimization should follow measurement. A profiler identifies where time or memory is spent in a representative workload. Improve the bottleneck, then rerun the benchmark. A faster microbenchmark can be irrelevant if the production bottleneck is network latency or user interaction.
+
+Caching stores reusable results closer to the consumer. A cache hit saves work; a miss pays lookup and recomputation cost. Correctness requires an invalidation or freshness policy. A stale cache can be a data-integrity bug, not merely a performance issue. Compression trades CPU for bandwidth and storage. Batching trades latency for throughput and amortized overhead.
+
+\section{Reliability and failure}
+Reliability is the probability that a system performs its required function for a specified time and environment. Availability is the proportion of time or requests in which service is usable under a definition. If independent components must all work, series availability is approximately the product of component availabilities. Independence is often false, so shared power, software, operators, and dependencies create correlated failures.
+
+For a system with uptime $U$ and downtime $D$ over a window, observed availability is
+\[
+  A=\frac{U}{U+D}.
+\]
+The formula defines the measured proportion; it does not predict future availability without a model. An availability target should state whether maintenance, partial errors, and slow responses count as downtime.
+
+\section{Testing under stress}
+Load testing measures behaviour at expected demand. Stress testing explores beyond expected demand. Soak testing looks for long-duration leaks or degradation. Fault injection tests recovery from failed dependencies, delays, corrupt responses, and resource exhaustion. A passing load test with unrealistic data or no failure injection can create false confidence.
+
+Capacity planning uses a demand forecast, resource limits, safety margin, and scaling policy. Autoscaling can help with load changes but can amplify a failure if every instance retries an unavailable dependency. Backpressure, queues, bounded concurrency, and admission control keep overload from becoming unbounded collapse.
+
+\begin{cautionbox}
+Reliability is not the absence of incidents in a short observation window. It is evidence that the system meets a defined function under a defined environment, including the failure and recovery behaviours that matter to users.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item Performance requires a workload and multiple metrics; averages do not describe tails.
+\item Little's Law links population, arrival rate, and time under stability assumptions.
+\item Profiling and representative benchmarks should guide optimization.
+\item Reliability and availability are defined relative to required functions, environments, and failure models.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[latency] Time taken by an operation.
+\item[throughput] Work completed per unit time.
+\item[tail latency] High percentile of the latency distribution.
+\item[cache] Stored result or data used to avoid repeated work.
+\item[reliability] Probability of performing a required function over a specified time and environment.
+\item[backpressure] Mechanism limiting producers when consumers cannot keep up.
+\end{keyterms}
+
+\begin{questions}
+\item Why can a cache improve performance and harm correctness?
+\item What assumptions are required by Little's Law in this use?
+\item Why can autoscaling amplify an outage?
+\end{questions}
+
+\begin{exercises}
+\item A service handles 50 requests per second with average time in system 0.4 seconds. Use Little's Law to estimate average in-flight requests.
+\item Define a cache invalidation policy for user profile data.
+\item Design a fault-injection test for a service that depends on a payment provider.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] $L=50\times0.4=20$ average in-flight requests, assuming a stable population and matching entry and exit counts.
+\item[2.] Invalidate after profile updates, set a bounded time-to-live, and bypass the cache for explicit read-after-write confirmation. The choice depends on staleness tolerance.
+\end{solutions}

@@ -1,0 +1,81 @@
+\chapter{How Modern Software Systems Are Designed, Deployed, Maintained, and Evaluated}
+\index{deployment}\index{evaluation}\index{observability}\index{rollback}\index{software lifecycle}\index{requirements}
+
+\section{The system is larger than the repository}
+A modern software system includes source code, build tools, dependencies, configuration, data, hardware, operators, users, and external services. A feature can be correct in a unit test and still fail because a schema migration was not applied, a permission is missing, a timeout is incompatible, or a user cannot understand the interface.
+
+The lifecycle is therefore a feedback system. A team forms a hypothesis about a need, designs a change, implements it, evaluates evidence, deploys under controls, observes effects, and revises the system. The boundaries between stages are useful for responsibility, but work often loops backward when evidence challenges an assumption.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=8mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=31mm,minimum height=10mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[box] (need) {need and\\requirements};
+\node[box,right=of need] (design) {architecture\\and design};
+\node[box,right=of design] (build) {build and\\test};
+\node[box,below=of build] (deploy) {deploy with\\controls};
+\node[box,left=of deploy] (observe) {observe\\real use};
+\node[box,left=of observe] (learn) {evaluate and\\learn};
+\draw[arrow] (need)--(design);
+\draw[arrow] (design)--(build);
+\draw[arrow] (build)--(deploy);
+\draw[arrow] (deploy)--(observe);
+\draw[arrow] (observe)--(learn);
+\draw[arrow] (learn) to[bend left=25] (need);
+\end{tikzpicture}
+\caption{A software system lifecycle is a controlled learning loop. Deployment is an intervention and evaluation point in a real context, not the end of engineering.}
+\label{fig:system-lifecycle}
+\sourceNote{Synthesis of software engineering and operations practice; implementation names vary by organization.}
+\end{figure}
+
+\section{Requirements and design}
+Translate goals into observable behaviour and quality constraints. Record assumptions, dependencies, alternatives considered, and unresolved risks. Architecture decisions are easier to revisit when their context is documented. A design should specify ownership and failure handling, not only the success path.
+
+For a web service, design questions include request contracts, authentication, authorization, data ownership, idempotency, timeouts, retries, rate limits, schema migration, logging, accessibility, and rollback. A retry without an idempotency key can duplicate a payment or job. A timeout without cancellation can leave work running and increase overload.
+
+\section{Build and release}
+Automation should turn source into a reproducible artifact. Pin or constrain dependencies, record compiler and runtime versions, and keep configuration separate from code while managing secrets securely. A release pipeline may run formatting, static analysis, unit tests, integration tests, security checks, packaging, deployment to a staging environment, and progressive release.
+
+Blue-green deployment keeps two environments and switches traffic. A canary sends a small fraction of traffic to a new version. Feature flags separate code deployment from user exposure. These techniques reduce blast radius but add operational complexity and require a way to disable a change.
+
+\section{Operations and observability}
+Observability asks whether internal state can be inferred from external outputs. Logs record events with context. Metrics aggregate measurements over time. Traces connect work across services. High-cardinality labels can make metrics expensive; logs without correlation identifiers make incidents difficult to reconstruct.
+
+An incident process should stabilize service, communicate clearly, preserve evidence, identify contributing causes, and create corrective actions. Blame can reduce reporting and hide systemic conditions. A blameless analysis does not remove accountability; it focuses on learning and control improvement.
+
+\section{Evaluation}
+Evaluation connects system behaviour to purpose. Define a primary outcome, guardrail outcomes, population, time window, and comparison. For an interface change, measure task success and accessibility alongside engagement. For an AI system, measure accuracy, calibration, robustness, subgroup error, cost, latency, privacy, and misuse. For a database migration, compare integrity checks, query plans, and recovery behaviour.
+
+Use rollback criteria before release. A result can be statistically detectable but practically trivial, or practically important but uncertain because the measurement is noisy. The data-and-evidence chapter develops these distinctions further.
+
+\begin{chaptersummary}
+\item A software system includes code, data, tools, infrastructure, users, and operations.
+\item Lifecycle stages form a feedback loop from requirements through deployment and learning.
+\item Reproducible builds, progressive release, observability, rollback, and incident response reduce operational risk.
+\item Evaluation must measure purpose and guardrails in the context where the system is used.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[artifact] A build output prepared for execution or distribution.
+\item[deployment] Placing a system version into an environment where it can be used.
+\item[canary release] Gradual exposure of a change to a small traffic fraction.
+\item[feature flag] Runtime control separating deployment from exposure.
+\item[observability] Ability to infer internal state from outputs and telemetry.
+\item[rollback] Reverting or disabling a change after a problem.
+\end{keyterms}
+
+\begin{questions}
+\item Why is deployment an evaluation point rather than the end of engineering?
+\item How can a retry create a duplicate operation?
+\item What is the difference between logs, metrics, and traces?
+\end{questions}
+
+\begin{exercises}
+\item Design a release checklist for a schema migration that cannot lose existing records.
+\item Define two SLIs, one SLO, and one rollback condition for a public API.
+\item Write an incident timeline containing detection, mitigation, communication, recovery, and follow-up.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Include a backup and restore test, forward and backward-compatible schema steps, migration duration, monitoring, staged rollout, and a verified rollback or recovery path.
+\item[2.] For example, SLI request latency and error rate; SLO 99 percent of requests below 500 ms per 30-day window; rollback if the canary error rate exceeds the baseline by a predefined margin for ten minutes.
+\end{solutions}

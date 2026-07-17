@@ -1,0 +1,78 @@
+\chapter{Databases, Relational Theory, SQL, and Transactions}
+\index{database}\index{database index}\index{normalization}\index{primary key}\index{relation}\index{transaction}
+
+\section{Why databases exist}
+Applications need data to outlive a process, be queried by many users, remain consistent under failure, and evolve without losing meaning. A database management system (DBMS) stores and retrieves data while providing mechanisms for indexing, transactions, authorization, backup, and recovery.
+
+Data modelling begins with a domain. An entity is a distinguishable object or event. An attribute describes it. A relationship connects entities. A relational database represents data as relations, commonly displayed as tables. A row is a tuple; a column has a name and a domain of allowed values. These terms are models, not claims that every real-world object is naturally a row.
+
+\section{Keys and normalization}
+A primary key identifies a row. A foreign key stores a value that refers to a key in another relation. A uniqueness constraint prevents duplicate values. Normalization decomposes relations to reduce update anomalies. If a fact is stored in many rows, changing it in one row but not another creates inconsistency. Decomposition must preserve needed dependencies and support reconstruction through joins.
+
+Suppose a loan table repeats a borrower's email for every book. Moving borrower details to a borrower table and referencing its key makes the dependency explicit. Over-normalization can increase joins and complicate read performance, so practical design balances integrity, workload, and operational constraints.
+
+\section{SQL and relational operations}
+SQL, the Structured Query Language, expresses operations such as selection, projection, joining, grouping, insertion, and update. A query describes a result relation; the DBMS chooses an execution plan. Two equivalent SQL queries may have different costs because indexes, statistics, and data distribution differ \citep{elmasri2016database}.
+
+\sqlfile{db_queries.sql}{A complete SQLite script creating a table, inserting rows, and selecting available books.}
+
+The final query returns, in order:
+
+\begin{lstlisting}
+Algorithms
+Databases
+\end{lstlisting}
+
+The query uses a Boolean-like integer column because SQLite has no separate Boolean storage class and represents false and true as integer values 0 and 1 \citep{sqlite2026}. A different DBMS may have a dedicated Boolean type. Portability requires checking the target dialect and constraints.
+
+\section{Transactions and ACID}
+A transaction is a logical unit of work. The ACID properties are a useful vocabulary:
+
+\begin{description}
+\item[Atomicity] The transaction's changes are committed as a unit or not committed.
+\item[Consistency] A committed transaction preserves declared integrity constraints, assuming the constraints express the intended rules.
+\item[Isolation] Concurrent transactions appear to obey a specified visibility discipline.
+\item[Durability] Committed changes survive the failures covered by the system's durability contract.
+\end{description}
+
+Isolation is not one universal guarantee. Weak isolation can permit phenomena such as dirty reads, nonrepeatable reads, or phantoms. Serializable isolation aims to produce an outcome equivalent to some serial order, but implementations may use locking or conflict detection and may abort transactions. A transaction's real guarantee is the DBMS's documented isolation level plus the deployment's failure assumptions.
+
+\section{Indexes and trade-offs}
+An index is an auxiliary data structure that makes some predicates cheaper to evaluate. A B-tree index supports ordered search and range queries. A hash index can support equality lookups but is not naturally ordered. Indexes consume space and make writes more expensive because they must be maintained. Query planning is an optimization problem under incomplete statistics; inspect plans and measure representative workloads.
+
+\begin{cautionbox}
+SQL injection is caused by treating untrusted input as part of a query's code. Parameterized queries keep values separate from query structure. Escaping rules alone are fragile because they depend on context and dialect.
+\end{cautionbox}
+
+\begin{chaptersummary}
+\item Databases provide durable, shared data management and integrity mechanisms.
+\item Relations, keys, constraints, and normalization make domain facts explicit.
+\item SQL describes results while the DBMS chooses an execution plan.
+\item Transactions provide scoped guarantees; ACID words do not remove the need to understand isolation and failure assumptions.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[DBMS] Database management system.
+\item[relation] In the relational model, a set of tuples; SQL tables may allow duplicate rows unless constrained.
+\item[primary key] Attribute or attributes identifying a row.
+\item[foreign key] Attribute referring to a key in another relation.
+\item[normalization] Schema decomposition to control redundancy and anomalies.
+\item[transaction] A logical unit of database work.
+\end{keyterms}
+
+\begin{questions}
+\item Why can a query's declarative form hide important performance differences?
+\item What does atomicity guarantee, and what does it not guarantee?
+\item Why can adding an index slow down writes?
+\end{questions}
+
+\begin{exercises}
+\item Design tables for courses, students, and enrollments, including primary and foreign keys.
+\item Give an example of an update anomaly caused by duplicated data.
+\item Write a parameterized SQL query that returns books published after a supplied year. Explain why concatenating the year into a string is unsafe.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Use tables named \texttt{courses}, \texttt{students}, and \texttt{enrollments}. Give the first two a single identifier key; give \texttt{enrollments} a composite key formed from the two foreign keys, which refer to the parent tables.
+\item[2.] If a borrower's email appears in several loan rows, updating only one row yields two conflicting emails for one person. A separate borrower table removes the repeated fact.
+\end{solutions}

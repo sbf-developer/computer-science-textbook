@@ -1,0 +1,115 @@
+\chapter{Binary Representation, Logic, Data, and Information}
+\index{bit}\index{Boolean logic}\index{data representation}\index{entropy}\index{floating-point}\index{Unicode}
+
+\section{Why two symbols are enough}
+Digital hardware is engineered around distinguishable physical states. A wire can be interpreted as below or above a voltage threshold; a memory cell can be treated as one of two stable states. We label those states 0 and 1 and call one binary digit a \term{bit}. A bit is a representation choice, not a claim that the physical world has only two states.
+
+With $n$ independent bits, there are $2^n$ possible bit patterns. The exponent comes from a product rule: the first bit has two choices, the second has two choices, and so on. For $n=3$, the patterns are 000 through 111, giving eight possibilities.
+
+\subsection{Number bases}
+In base $b$, a positional numeral $d_kd_{k-1}\ldots d_0$ represents
+\[
+  \sum_{i=0}^{k} d_i b^i,
+\]
+where $b$ is the base, $d_i$ is the digit in position $i$, and the rightmost position has exponent zero. Binary uses $b=2$. Thus
+\[
+  1011_2 = 1\cdot2^3+0\cdot2^2+1\cdot2^1+1\cdot2^0 = 8+2+1=11_{10}.
+\]
+To convert a positive decimal integer to binary, repeatedly divide by 2 and record the remainders from last to first. The procedure terminates because the quotient becomes zero.
+
+\begin{workedbox}
+Convert $13_{10}$ to binary. The divisions give $13=2\cdot6+1$, $6=2\cdot3+0$, $3=2\cdot1+1$, and $1=2\cdot0+1$. Reading remainders upward gives $1101_2$. Checking the result: $8+4+1=13$.
+\end{workedbox}
+
+\section{Logic and circuits}
+Boolean logic works with truth values, conventionally false and true. The AND operation is true only when both inputs are true. OR is true when at least one input is true. NOT reverses a value. A truth table lists every input combination, making a small logical specification executable as a circuit.
+
+\begin{table}[ht]
+\centering
+\caption{Truth tables for basic Boolean operations.}
+\label{tab:boolean}
+\begin{tabular}{ccccc}
+\toprule
+$A$ & $B$ & $A\land B$ & $A\lor B$ & $\lnot A$ \\
+\midrule
+0 & 0 & 0 & 0 & 1 \\
+0 & 1 & 0 & 1 & 1 \\
+1 & 0 & 0 & 1 & 0 \\
+1 & 1 & 1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\sourceNote{Symbols: $\land$ means AND, $\lor$ means OR, and $\lnot$ means NOT.}
+\end{table}
+
+Logic gates implement these operations physically. Combinations of gates can add binary numbers. A half-adder takes bits $A$ and $B$ and produces a sum bit $S=A\oplus B$ and a carry bit $C=A\land B$, where $\oplus$ is exclusive OR. Larger adders chain these units while passing the carry to the next position.
+
+\section{Representing data}
+A bit pattern has no inherent meaning. The same eight bits can be interpreted as the integer 65, a character such as ``A'' under ASCII, a pixel component, or part of an instruction. A \term{data representation} is a convention that maps patterns to meanings.
+
+Text encodings assign numbers to characters. Unicode defines code points for a very large set of written symbols; UTF-8 encodes Unicode scalar values using one to four bytes and is compatible with ASCII for its first 128 code points \citep{unicode2025}. The number of bytes is not the number of visible characters: a displayed grapheme can consist of multiple code points.
+
+Integers have finite ranges. For an unsigned $n$-bit integer, the representable values are $0$ through $2^n-1$. A common signed representation is two's complement. For $n$ bits, a bit pattern with leading bit 0 represents its ordinary nonnegative value; a pattern with leading bit 1 represents its unsigned value minus $2^n$. This makes addition and subtraction use the same circuitry, but overflow remains possible.
+
+Floating-point numbers approximate real numbers with a sign, a significand, and a scaled exponent. IEEE 754-2019 specifies widely used binary and decimal formats, operations, and exception conditions \citep{ieee7542019}, but finite precision means that many decimal fractions, including $0.1$, cannot be represented exactly in binary. Equality tests and error bounds must therefore be designed rather than assumed.
+
+\section{Information and compression}
+Data becomes information relative to a question or interpretation. Shannon's information theory quantifies uncertainty in a discrete random variable \citep{shannon1948communication}. If a variable $X$ can take values $x$ with probabilities $p(x)$, its entropy is
+\[
+  H(X) = -\sum_x p(x)\log_2 p(x) \quad \text{bits},
+\]
+where the sum ranges over possible values and $\log_2$ is the base-2 logarithm. The formula is an average uncertainty, not a universal measure of meaning or value.
+
+Lossless compression preserves every bit and exploits predictable structure. If a source emits repeated symbols, a shorter code can represent common symbols and a longer code rare symbols. Lossy compression discards information judged less important for a purpose, such as visual detail outside human sensitivity. A compressed file is not ``less data'' in an absolute sense; it is a more economical representation under a decoding convention, or an approximation under a distortion criterion.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=13mm, every node/.style={font=\small}, box/.style={draw=accentdark,rounded corners=2pt,fill=paperblue,minimum width=36mm,minimum height=10mm,align=center}, arrow/.style={-{Latex[length=2mm]},thick,draw=accentdark}]
+\node[box] (meaning) {meaning and task};
+\node[box,right=of meaning] (encoding) {encoding convention};
+\node[box,right=of encoding] (bits) {bits and bytes};
+\node[box,below=of bits] (decode) {decoding};
+\node[box,left=of decode] (received) {received representation};
+\draw[arrow] (meaning)--(encoding);
+\draw[arrow] (encoding)--(bits);
+\draw[arrow] (bits)--(decode);
+\draw[arrow] (decode)--(received);
+\draw[arrow] (received)--(meaning);
+\end{tikzpicture}
+\caption{Meaning depends on an agreed representation and a decoding context. Bits do not carry interpretation without such a convention.}
+\label{fig:encoding-loop}
+\sourceNote{Pedagogical model; real encoders may include metadata, error correction, and compression.}
+\end{figure}
+
+\begin{chaptersummary}
+\item A bit is a two-state representation; $n$ bits provide $2^n$ patterns.
+\item Number bases, Boolean operations, and logic gates connect mathematical symbols to hardware.
+\item Integers, text, images, and floating-point values require explicit encoding conventions.
+\item Entropy measures average uncertainty under a probability model, not semantic importance.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[bit] One binary digit.
+\item[byte] A conventional group of eight bits.
+\item[encoding] A mapping from meanings or values to representations.
+\item[Boolean logic] Logic over truth values.
+\item[overflow] A result outside a finite numeric representation's range.
+\item[entropy] Average uncertainty defined from a probability distribution.
+\end{keyterms}
+
+\begin{questions}
+\item Why can the same bit pattern represent both a number and a character?
+\item What assumption is required before an entropy value can be calculated?
+\item Why is $0.1$ not generally exact in binary floating point?
+\end{questions}
+
+\begin{exercises}
+\item Convert $37_{10}$ to binary and verify the result by expanding its powers of two.
+\item Construct the truth table for $A\oplus B$ and explain how it differs from OR.
+\item A sensor records one of four equally likely states. Calculate its entropy using the formula in this chapter.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] $37=32+4+1$, so the binary representation is $100101_2$.
+\item[2.] Exclusive OR is 1 exactly when one input is 1 and the other is 0. Its rows are 00 to 0, 01 to 1, 10 to 1, and 11 to 0.
+\item[3.] Each probability is $1/4$, so $H=-4(1/4)\log_2(1/4)=2$ bits.
+\end{solutions}

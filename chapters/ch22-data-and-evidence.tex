@@ -1,0 +1,76 @@
+\chapter{Data, Measurement, and Evidence in Computing}
+\index{benchmark}\index{measurement}\index{provenance}\index{reproducibility}\index{sample mean}\index{variance}
+
+\section{Measurement is a design choice}
+A measurement assigns a value according to a procedure. Define the object, unit, instrument, population, time window, and uncertainty before collecting data. ``The system is faster'' is incomplete until workload, baseline, metric, and comparison are specified.
+
+An operational definition translates an abstract construct into an observable rule. Reliability may be measured as successful requests divided by eligible requests over a window. Usability may be task completion under a stated scenario. Model quality may be error on a held-out dataset. Operational definitions enable checking, but they can omit important aspects of the construct.
+
+\section{Benchmarks and experiments}
+A benchmark should represent the decisions the result will inform. Warm-up, cache state, compiler optimization, background load, input distribution, and measurement overhead can change results. Report the environment and repeat measurements. A mean hides variation; medians and high percentiles often matter for user experience.
+
+An experiment changes an input or system condition and measures an outcome. A controlled comparison needs a baseline, assignment rule, stable instrumentation, and a plan for exclusions. Random assignment can balance unobserved factors in expectation, but small samples can still be imbalanced. Observational comparisons can be useful while lacking the same causal interpretation.
+
+\section{Uncertainty and statistical thinking}
+Let observations be $x_1,\ldots,x_n$. The sample mean is
+\[
+  \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i,
+\]
+where $n$ is the number of observations. The sample variance is
+\[
+  s^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2.
+\]
+The denominator $n-1$ is used for an unbiased estimate of population variance under independent identically distributed sampling assumptions. It is not a correction that makes arbitrary dependent measurements valid.
+
+A confidence interval is a procedure with a long-run coverage property under a model; it is not literally a probability statement about one fixed parameter after the interval is computed. Bootstrap intervals use resampling to approximate uncertainty and can fail when the sample is dependent or unrepresentative. Statistical significance is not practical importance.
+
+\section{Data pipelines and provenance}
+A data pipeline extracts, validates, transforms, and stores records. Validation should check schema, ranges, missingness, duplicates, and relationships. Transformations should be versioned and reproducible. Provenance records where data came from, which code changed it, and which assumptions were applied.
+
+\codefile{data_pipeline.py}{A small deterministic filter and aggregation pipeline.}
+
+The expected output is:
+
+\begin{lstlisting}
+2 75
+\end{lstlisting}
+
+The pipeline excludes records with zero minutes and sums the remaining values. Whether excluding zero is appropriate depends on the question. A cleaning rule can improve a metric while deleting the phenomenon one needs to study.
+
+\section{Reproducibility and interpretation}
+Reproducibility means that a result can be obtained again under the documented conditions. Replicability is often used for obtaining a consistent result in a new study, but terminology varies by field. A reproducible script can still implement a biased measure. A transparent method can still support a wrong causal interpretation.
+
+Separate descriptive, predictive, and causal questions. A descriptive analysis summarizes observed data. A predictive analysis estimates an outcome for new cases. A causal analysis asks what would change under an intervention and requires stronger assumptions or design. A high-accuracy predictor need not identify a cause.
+
+\begin{chaptersummary}
+\item Measurement requires operational definitions, units, populations, and procedures.
+\item Benchmarks and experiments are only informative when their workload and comparison match the decision.
+\item Statistical summaries require assumptions about sampling and dependence.
+\item Reproducible computation supports auditability but does not guarantee valid measurement or causal inference.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[measurement] Assigning values using a defined procedure.
+\item[benchmark] A repeatable workload and metric for comparison.
+\item[baseline] A reference condition against which a change is evaluated.
+\item[sample mean] Arithmetic average of observed values.
+\item[variance] A measure of squared dispersion around a mean.
+\item[provenance] Record of data origin and transformations.
+\end{keyterms}
+
+\begin{questions}
+\item Why can a reproducible analysis still be invalid?
+\item What is hidden when only a mean is reported?
+\item Why are predictive and causal questions different?
+\end{questions}
+
+\begin{exercises}
+\item Design a benchmark for comparing two sorting implementations, including input distributions and metrics.
+\item Calculate the mean and sample variance of 2, 4, and 6.
+\item Identify a possible source of selection bias in a survey of software users recruited from a forum.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] Specify list sizes, sortedness distributions, hardware, language version, warm-up, repetitions, median and tail latency, memory use, and random seed policy.
+\item[2.] The mean is 4. Deviations are -2, 0, and 2; squared deviations sum to 8, so $s^2=8/(3-1)=4$.
+\end{solutions}

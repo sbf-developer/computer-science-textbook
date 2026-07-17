@@ -1,0 +1,77 @@
+\chapter{Programming from First Principles}
+\index{assignment}\index{exception}\index{expression}\index{function}\index{scope}\index{state transformation}
+
+\section{Programs as state transformations}
+Programming is the practice of expressing a specification in a language whose rules a machine and its tools can process. A useful operational model is a program state consisting of variables, their values, and external resources. A statement transforms one state into another. A bug is not simply an ugly line; it is a mismatch between intended and actual behaviour under some state and input.
+
+Python is the primary language in this book because its syntax exposes useful ideas without requiring much punctuation. The language is dynamically typed: values have types at runtime, and a name can be rebound to a value of a different type. Python also has a rich standard library. These are design choices, not properties shared by all programming languages \citep{python312}.
+
+\section{Names, values, and expressions}
+An assignment binds a name to a value. It does not put a permanent type label on the name. An expression is syntax that evaluates to a value. Operators such as \verb|+| and \verb|*| combine values according to type-specific rules. A string is a sequence of characters; an integer is a whole-number value; a Boolean is either \verb|True| or \verb|False|.
+
+In \verb|temperature = 20|, the integer object 20 is associated with the name \verb|temperature|. In \verb|temperature * 9 / 5 + 32|, evaluation follows precedence and left-to-right rules defined by Python. When a language permits automatic conversion, the exact rule matters: \verb|3 / 2| produces a floating-point result in Python, while \verb|3 // 2| uses floor division.
+
+\section{Control flow}
+Control flow determines which statements execute and in what order. A conditional chooses between branches. A loop repeats a block while a condition holds or for each item in an iterable. A function packages computation behind a name and parameter list.
+
+\codefile{control_flow.py}{Conditionals, a function, a loop, and returned values.}
+
+The expected output is:
+
+\begin{lstlisting}
+-2 negative
+0 zero
+3 positive
+\end{lstlisting}
+
+The function returns early when a condition is true. If none of the first two conditions is true, the final return is reached. The loop binds \verb|value| to each element of the list. The order is observable because \verb|print| performs output.
+
+\section{Functions and scope}
+The \term{scope} of a name is the region in which it can be resolved. A local variable belongs to a function invocation. A parameter is a local name initialized from an argument. A global name is defined outside a function and can be read from inside it, but relying heavily on mutable global state makes dependencies difficult to track.
+
+A function can be described mathematically as a mapping $f:A\to B$, where $A$ is the input domain and $B$ is the output codomain. A Python function may also have side effects, raise exceptions, or accept values outside the informal domain. The mathematical model is exact only when the implementation satisfies its assumptions.
+
+\section{Errors and debugging}
+A syntax error means the source cannot be parsed according to the language grammar. A runtime error occurs while executing, such as division by zero or a missing file. A logic error produces a valid execution with an incorrect result. The debugging process should first reproduce the error, reduce it to a small case, inspect relevant state, form a hypothesis, change one thing, and rerun a test.
+
+Exceptions are structured signals that normal execution cannot continue at a particular point. Catching every exception and ignoring it hides evidence. Catch the narrowest expected exception, handle it meaningfully, and allow unexpected failures to remain visible during development.
+
+\begin{workedbox}
+To test a Celsius conversion, choose a known anchor: $0$ degrees Celsius should produce $32$ degrees Fahrenheit. Choose another value, such as $100$, which should produce $212$. These are examples of an oracle: an independently justified expected result. Random tests can broaden coverage, but they do not replace an oracle.
+\end{workedbox}
+
+\section{Readability and correctness}
+Names should expose purpose. A function should have a clear contract: expected inputs, output, side effects, and failure behaviour. Comments are useful for reasons that are not obvious from code; comments that merely restate syntax become maintenance noise. Tests turn selected expectations into executable evidence.
+
+\begin{chaptersummary}
+\item A program can be understood as a sequence of state transformations under language rules.
+\item Names, values, expressions, control flow, functions, and scope are the basic vocabulary of imperative programming.
+\item Syntax, runtime, and logic errors require different debugging strategies.
+\item A clear contract and an independent expected result make tests meaningful.
+\end{chaptersummary}
+
+\begin{keyterms}
+\item[expression] Syntax that evaluates to a value.
+\item[statement] A unit of execution that may change state.
+\item[function] A named, reusable computation with parameters and a result or effect.
+\item[scope] The region where a name can be resolved.
+\item[exception] A structured signal of an abnormal execution condition.
+\item[oracle] A justified expected result used to evaluate a program.
+\end{keyterms}
+
+\begin{questions}
+\item What is the difference between an assignment and an equality statement in mathematics?
+\item Why can catching every exception make debugging harder?
+\item When is the mapping model $f:A\to B$ incomplete for a Python function?
+\end{questions}
+
+\begin{exercises}
+\item Write a function that returns whether an integer is even. State its contract and test it on positive, negative, and zero inputs.
+\item Modify the control-flow example so that it also reports whether a positive number is even or odd.
+\item Create a deliberate syntax error, runtime error, and logic error in three tiny programs. Describe how you identified each one.
+\end{exercises}
+
+\begin{solutions}
+\item[1.] A valid implementation is \verb|return number % 2 == 0|. The operator \verb|%| returns a remainder. The contract must specify that the input is an integer and the result is Boolean.
+\item[2.] Add a nested conditional under the positive branch and test both residues. Keep the classification rule separate from printing so it can be tested independently.
+\end{solutions}
